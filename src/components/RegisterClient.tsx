@@ -196,7 +196,7 @@ export function RegisterClient() {
             placeholder="مثال: محمد احمد"
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
-            className="mt-2 w-full rounded-xl border border-[#cbd7d0] bg-white px-4 py-3 text-base text-[#0f2419] placeholder:text-[#869a8e] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15"
+            className="mt-2 min-h-[50px] w-full rounded-2xl border border-[#cbd7d0] bg-white px-4 py-3 text-base text-[#0f2419] placeholder:text-[#869a8e] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15"
           />
         </div>
 
@@ -212,7 +212,7 @@ export function RegisterClient() {
         <button
           type="submit"
           disabled={submitting}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f5132] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0b3d26] disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0f5132] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
         >
           {submitting ? "اکاؤنٹ بنایا جا رہا ہے..." : "شمولیت اختیار کریں"}
         </button>

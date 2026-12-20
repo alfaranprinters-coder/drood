@@ -99,7 +99,7 @@ export const adminUpdateMissionSchema = z.object({
   duroodTextAr: z
     .string()
     .trim()
-    .min(5, "درود شریف کا عربی متن درج کریں۔")
+    .min(2, "درود شریف یا ذکر کا عربی متن درج کریں۔")
     .max(4000, "عربی متن بہت طویل ہے۔"),
   targetCount: targetCountSchema,
   status: z.enum(["active", "paused", "completed"]),

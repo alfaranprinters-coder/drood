@@ -65,7 +65,7 @@ export function AdminLoginClient() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="admin@example.com"
-            className="font-sans mt-1.5 w-full rounded-xl border border-[#cbd7d0] bg-white px-4 py-3 text-sm text-[#0f2419] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15"
+            className="font-sans mt-1.5 min-h-[50px] w-full rounded-2xl border border-[#cbd7d0] bg-white px-4 py-3 text-base text-[#0f2419] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15 sm:text-sm"
           />
         </div>
 
@@ -82,7 +82,7 @@ export function AdminLoginClient() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="font-sans mt-1.5 w-full rounded-xl border border-[#cbd7d0] bg-white px-4 py-3 text-sm text-[#0f2419] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15"
+            className="font-sans mt-1.5 min-h-[50px] w-full rounded-2xl border border-[#cbd7d0] bg-white px-4 py-3 text-base text-[#0f2419] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15 sm:text-sm"
           />
         </div>
 
@@ -98,7 +98,7 @@ export function AdminLoginClient() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-[#0f5132] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0b3d26] disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[50px] w-full rounded-2xl bg-[#0f5132] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
         >
           {submitting ? "تصدیق جاری ہے..." : "منتظم پینل کھولیں"}
         </button>

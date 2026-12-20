@@ -47,7 +47,7 @@ interface DashboardClientProps {
   supabaseConfigured: boolean;
 }
 
-const PRESET_COUNTS = [10, 50, 100, 500, 1000];
+const PRESET_COUNTS = [10, 33, 100, 313, 500, 1000];
 
 export function DashboardClient({
   initialSummary,
@@ -362,7 +362,7 @@ export function DashboardClient({
         setSyncState("offline");
         setFeedback({
           kind: "local",
-          text: `${formatCount(parsed)} درود شریف مقامی طور پر محفوظ کر لیا گیا۔ انٹرنیٹ بحال ہوتے ہی خودکار طور پر سرور پر ہم آہنگ ہو جائے گا۔`,
+          text: `${formatCount(parsed)} مقامی طور پر محفوظ کر لیا گیا۔ انٹرنیٹ بحال ہوتے ہی خودکار طور پر سرور پر ہم آہنگ ہو جائے گا۔`,
         });
         return;
       }
@@ -393,7 +393,7 @@ export function DashboardClient({
         setSyncState("synced");
         setFeedback({
           kind: "success",
-          text: `${formatCount(parsed)} درود شریف کامیابی سے مرکزی گنتی میں شامل ہو گیا۔`,
+          text: `${formatCount(parsed)} کامیابی سے مرکزی گنتی میں شامل ہو گیا۔`,
         });
       } else if (remaining.some((r) => r.syncStatus === "failed")) {
         setSyncState("failed");
@@ -537,48 +537,59 @@ export function DashboardClient({
   const aggregate: MissionAggregate = summary.aggregate;
 
   return (
-    <div className="min-h-screen bg-[#f6f9f7]">
-      {/* Header */}
-      <header className="sticky top-0 z-20 border-b border-[#dfe8e2] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
+    <div className="pb-safe min-h-screen bg-[#f6f9f7]">
+      {/* Sleek Mobile-First Sticky Header */}
+      <header className="sticky top-0 z-20 border-b border-[#dde7e0] bg-white/95 backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <Link
               href="/"
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f5132] text-sm font-bold text-white"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0f5132] to-[#198754] text-sm font-bold text-white shadow-xs"
             >
-              درود
+              ذکر
             </Link>
-            <div>
-              <h1 className="text-base font-bold text-[#0f2419] sm:text-lg">
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-bold text-[#0f2419] sm:text-lg">
                 {aggregate.title}
               </h1>
-              <p className="text-xs text-[#41594c]">
-                خوش آمدید، <span className="font-semibold text-[#0f2419]">{summary.member.display_name}</span>
+              <p className="truncate text-xs text-[#41594c]">
+                خوش آمدید،{" "}
+                <span className="font-semibold text-[#0f2419]">
+                  {summary.member.display_name}
+                </span>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <SyncStatusBadge
-              isOnline={isOnline}
-              syncState={syncState}
-              pendingCount={pendingCount}
-              isSyncing={isSyncing}
-              onSyncNow={() => void triggerSync(true)}
-            />
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={handleLogout}
               title="لاگ آؤٹ"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#dfe8e2] text-[#41594c] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#dde7e0] bg-white text-[#41594c] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 active:scale-95"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <main className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-7">
+        {/* Clean Connection & Sync Status Bar */}
+        <div className="surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 sm:px-4">
+          <SyncStatusBadge
+            isOnline={isOnline}
+            syncState={syncState}
+            pendingCount={pendingCount}
+            isSyncing={isSyncing}
+            onSyncNow={() => void triggerSync(true)}
+          />
+          {lastSyncAt && (
+            <span className="text-[11px] text-[#6b7d72]">
+              آخری ہم آہنگی: {formatDateTime(lastSyncAt)}
+            </span>
+          )}
+        </div>
         {/* Warning when unsynchronized local records exist */}
         {pendingCount > 0 && (
           <div
@@ -608,26 +619,28 @@ export function DashboardClient({
         {/* Mission Text + Collective Target / Total / Remaining / Progress Bar */}
         <CollectiveProgressCard aggregate={aggregate} />
 
-        {/* Two-column row: Personal Total + Submission Form */}
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-5">
+        {/* Mobile-first two-column row: Submission Form + Personal Total */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-5">
           {/* Submission Form */}
-          <section className="rounded-2xl border border-[#dfe8e2] bg-white p-5 shadow-xs md:col-span-3 sm:p-6">
-            <h2 className="text-base font-bold text-[#0f2419]">اپنا درود شریف شامل کریں</h2>
-            <p className="mt-1 text-xs text-[#41594c]">
+          <section className="surface-card rounded-3xl p-5 md:col-span-3 sm:p-6">
+            <h2 className="text-base font-bold text-[#0f2419]">
+              اپنی تعداد شامل کریں
+            </h2>
+            <p className="mt-1 text-xs leading-6 text-[#41594c]">
               {missionPaused
                 ? "مشن فی الحال موقوف یا مکمل ہے۔ نئے اندراجات قبول نہیں کیے جا رہے۔"
-                : "تعداد درج کریں۔ انٹرنیٹ نہ ہونے پر بھی آپ کا اندراج محفوظ رہے گا۔"}
+                : "منتخب ذکر یا درود کی پڑھی ہوئی تعداد درج کریں۔ انٹرنیٹ نہ ہونے پر بھی آپ کا اندراج محفوظ رہے گا۔"}
             </p>
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {PRESET_COUNTS.map((preset) => (
                   <button
                     key={preset}
                     type="button"
                     disabled={missionPaused || summary.member.status === "suspended"}
                     onClick={() => setQuantityInput(String(preset))}
-                    className="font-sans rounded-lg border border-[#dfe8e2] bg-[#f6f9f7] px-3 py-1.5 text-xs font-semibold text-[#0f5132] tabular-nums transition hover:border-[#0f5132] hover:bg-[#e9f5ee] disabled:opacity-50"
+                    className="font-sans min-h-[44px] rounded-xl border border-[#d6e4dc] bg-[#f4f8f5] px-2 py-2 text-sm font-bold text-[#0f5132] tabular-nums transition hover:border-[#0f5132] hover:bg-[#e6f3eb] active:scale-[0.97] disabled:opacity-50"
                   >
                     +{preset}
                   </button>
@@ -640,11 +653,11 @@ export function DashboardClient({
                   inputMode="numeric"
                   dir="ltr"
                   data-testid="quantity-input"
-                  placeholder="مثال: 100"
+                  placeholder="تعداد لکھیں (مثلاً 100)"
                   disabled={missionPaused || summary.member.status === "suspended"}
                   value={quantityInput}
                   onChange={(e) => setQuantityInput(e.target.value)}
-                  className="font-sans flex-1 rounded-xl border border-[#cbd7d0] bg-white px-4 py-3 text-center text-xl font-bold text-[#0f2419] tabular-nums placeholder:text-sm placeholder:font-normal placeholder:text-[#869a8e] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15 disabled:bg-[#f6f9f7]"
+                  className="font-sans min-h-[54px] flex-1 rounded-2xl border border-[#c5d4cb] bg-white px-4 py-3 text-center text-2xl font-bold text-[#0f2419] tabular-nums placeholder:text-sm placeholder:font-normal placeholder:text-[#869a8e] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15 disabled:bg-[#f6f9f7]"
                 />
                 <button
                   type="submit"
@@ -654,9 +667,9 @@ export function DashboardClient({
                     summary.member.status === "suspended"
                   }
                   data-testid="submit-recitation-btn"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#0f5132] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#0b3d26] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0f5132] px-7 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:text-sm"
                 >
-                  <Plus className="h-4 w-4" />
+                  <Plus className="h-5 w-5 sm:h-4 sm:w-4" />
                   {submitting ? "محفوظ ہو رہا ہے..." : "شامل کریں"}
                 </button>
               </div>
@@ -687,7 +700,7 @@ export function DashboardClient({
           </section>
 
           {/* Personal Total Card */}
-          <section className="flex flex-col justify-between rounded-2xl border border-[#dfe8e2] bg-[#0f5132] p-5 text-white shadow-xs md:col-span-2 sm:p-6">
+          <section className="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-[#0f5132] to-[#0b3b24] p-5 text-white shadow-sm md:col-span-2 sm:p-6">
             <div>
               <div className="text-xs font-medium text-[#cbe8d8]">آپ کا ذاتی کل (تصدیق شدہ)</div>
               <div
@@ -782,7 +795,7 @@ export function DashboardClient({
                 >
                   <div>
                     <div className="font-sans font-bold text-[#0f2419] tabular-nums">
-                      {formatCount(item.quantity)} درود شریف
+                      {formatCount(item.quantity)}
                     </div>
                     <div className="text-xs text-[#41594c]">
                       {formatDateTime(item.clientSubmittedAt)}

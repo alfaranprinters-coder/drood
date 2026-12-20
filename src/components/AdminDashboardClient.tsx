@@ -28,6 +28,47 @@ import { formatCount, formatDateTime } from "@/lib/ledger";
 
 type AdminTab = "overview" | "mission" | "members" | "ledger" | "corrections" | "audit";
 
+const ZIKR_TEMPLATES: Array<{
+  label: string;
+  title: string;
+  description: string;
+  duroodTextAr: string;
+}> = [
+  {
+    label: "درود ابراہیمی",
+    title: "درود شریف مشن",
+    description: "اجتماعی طور پر درود ابراہیمی پڑھنے اور ایک مرکزی ہدف کی طرف آگے بڑھنے کی بابرکت کاوش۔",
+    duroodTextAr:
+      "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ ۝ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
+  },
+  {
+    label: "مختصر درود شریف",
+    title: "مختصر درود شریف مہم",
+    description: "کثرت سے درود شریف پڑھنے کی اجتماعی کاوش۔ ہر رکن کا اندراج محفوظ اور نجی رہتا ہے۔",
+    duroodTextAr: "صَلَّى اللَّهُ عَلَيْهِ وَآلِهِ وَسَلَّمَ",
+  },
+  {
+    label: "استغفار",
+    title: "اجتماعی استغفار مشن",
+    description: "توبہ و استغفار کی اجتماعی کاوش۔ ہر رکن اپنی پڑھی ہوئی تعداد محفوظ طریقے سے شامل کرے۔",
+    duroodTextAr: "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ وَأَتُوبُ إِلَيْهِ",
+  },
+  {
+    label: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+    title: "تسبیح و تحمید مشن",
+    description: "اجتماعی طور پر اللہ کی حمد و ثنا بیان کرنے کی بابرکت مہم۔",
+    duroodTextAr: "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ سُبْحَانَ اللَّهِ الْعَظِيمِ",
+  },
+  {
+    label: "کلمہ طیبہ",
+    title: "کلمہ طیبہ مشن",
+    description: "اجتماعی طور پر کلمہ طیبہ کے ورد کی بابرکت کاوش۔",
+    duroodTextAr: "لَا إِلَٰهَ إِلَّا اللَّهُ مُحَمَّدٌ رَسُولُ اللَّهِ",
+  },
+];
+
+const TARGET_PRESETS = [10000, 100000, 313000, 1000000, 10000000];
+
 interface LedgerAdminEntry {
   id: string;
   client_submission_id: string;
@@ -270,7 +311,7 @@ export function AdminDashboardClient() {
                 منتظم پینل — {overview.aggregate.title}
               </h1>
               <p className="text-xs text-[#41594c]">
-                مرکزی نگرانی، درود متن، اصلاحات اور رپورٹس
+                مرکزی نگرانی، درود یا ذکر کا انتخاب، ہدف اور رپورٹس
               </p>
             </div>
           </div>
@@ -302,7 +343,7 @@ export function AdminDashboardClient() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-4 sm:px-6">
+        <div className="no-scrollbar mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 sm:px-6">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -343,7 +384,7 @@ export function AdminDashboardClient() {
           <div className="space-y-6">
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               <div className="rounded-2xl border border-[#dfe8e2] bg-white p-5">
-                <div className="text-xs text-[#41594c]">مکمل شدہ درود شریف</div>
+                <div className="text-xs text-[#41594c]">مکمل شدہ تعداد</div>
                 <div className="font-sans mt-1.5 text-2xl font-bold text-[#0f5132] tabular-nums">
                   {formatCount(overview.aggregate.total_completed)}
                 </div>
@@ -453,28 +494,59 @@ export function AdminDashboardClient() {
           </div>
         )}
 
-        {/* MISSION CONFIGURATION TAB */}
+        {/* MISSION / ZIKR CONFIGURATION TAB */}
         {activeTab === "mission" && (
-          <section className="rounded-2xl border border-[#dfe8e2] bg-white p-6">
-            <h2 className="text-lg font-bold text-[#0f2419]">مشن اور درود شریف کی ترتیبات</h2>
-            <p className="mt-1 text-xs text-[#41594c]">
-              یہاں کی گئی تبدیلیاں فوراً تمام اراکین کے ڈیش بورڈ پر ظاہر ہوں گی۔
+          <section className="surface-card rounded-3xl p-4 sm:p-6">
+            <h2 className="text-lg font-bold text-[#0f2419]">
+              درود یا ذکر اور ہدف کی ترتیبات
+            </h2>
+            <p className="mt-1 text-xs leading-6 text-[#41594c]">
+              آپ اپنی مرضی سے درود شریف یا کوئی بھی ذکر، اس کا عنوان، عربی متن اور اجتماعی ہدف
+              متعین کر سکتے ہیں۔ تبدیلیاں فوراً تمام اراکین کے ڈیش بورڈ پر ظاہر ہوں گی۔
             </p>
 
-            <form onSubmit={handleSaveMission} className="mt-6 space-y-4">
+            {/* 1-Tap Zikr/Durood Templates */}
+            <div className="mt-5 rounded-2xl border border-[#dde7e0] bg-[#f8fbf9] p-3.5 sm:p-4">
+              <div className="mb-2.5 text-xs font-bold text-[#0f5132]">
+                تیز انتخاب (آسان ٹیمپلیٹس) — یا نیچے اپنی مرضی کا متن لکھیں:
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {ZIKR_TEMPLATES.map((tpl) => (
+                  <button
+                    key={tpl.label}
+                    type="button"
+                    onClick={() => {
+                      setTitle(tpl.title);
+                      setDescription(tpl.description);
+                      setDuroodTextAr(tpl.duroodTextAr);
+                    }}
+                    className="min-h-[38px] rounded-xl border border-[#b8dcc6] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f5132] transition hover:bg-[#e9f5ee] active:scale-[0.98]"
+                  >
+                    {tpl.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <form onSubmit={handleSaveMission} className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-xs font-bold text-[#0f2419]">مشن کا عنوان</label>
+                  <label className="block text-xs font-bold text-[#0f2419]">
+                    مشن / ذکر کا عنوان
+                  </label>
                   <input
                     type="text"
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    className="mt-1.5 w-full rounded-xl border border-[#cbd7d0] px-4 py-2.5 text-sm focus:border-[#0f5132] focus:outline-none"
+                    placeholder="مثلاً: درود شریف مشن یا استغفار مشن"
+                    className="mt-1.5 min-h-[48px] w-full rounded-2xl border border-[#cbd7d0] px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-[#0f2419]">مرکزی ہدف</label>
+                  <label className="block text-xs font-bold text-[#0f2419]">
+                    مرکزی ہدف (تعداد)
+                  </label>
                   <input
                     type="text"
                     dir="ltr"
@@ -482,8 +554,20 @@ export function AdminDashboardClient() {
                     required
                     value={targetCount}
                     onChange={(e) => setTargetCount(e.target.value)}
-                    className="font-sans mt-1.5 w-full rounded-xl border border-[#cbd7d0] px-4 py-2.5 text-sm font-bold tabular-nums focus:border-[#0f5132] focus:outline-none"
+                    className="font-sans mt-1.5 min-h-[48px] w-full rounded-2xl border border-[#cbd7d0] px-4 py-2.5 text-base font-bold tabular-nums focus:border-[#0f5132] focus:outline-none"
                   />
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {TARGET_PRESETS.map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setTargetCount(String(preset))}
+                        className="font-sans rounded-lg border border-[#dde7e0] bg-[#f6f9f7] px-2.5 py-1 text-[11px] font-semibold text-[#0f5132] tabular-nums hover:border-[#0f5132] hover:bg-[#e9f5ee]"
+                      >
+                        {formatCount(preset)}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
 
@@ -493,13 +577,13 @@ export function AdminDashboardClient() {
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-[#cbd7d0] px-4 py-2.5 text-sm focus:border-[#0f5132] focus:outline-none"
+                  className="mt-1.5 w-full rounded-2xl border border-[#cbd7d0] px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-[#0f2419]">
-                  درود شریف کا مستند عربی متن
+                  درود شریف یا ذکر کا مستند عربی متن
                 </label>
                 <textarea
                   lang="ar"
@@ -508,7 +592,7 @@ export function AdminDashboardClient() {
                   rows={4}
                   value={duroodTextAr}
                   onChange={(e) => setDuroodTextAr(e.target.value)}
-                  className="font-arabic mt-1.5 w-full rounded-xl border border-[#cbd7d0] px-4 py-3 text-xl focus:border-[#0f5132] focus:outline-none"
+                  className="font-arabic mt-1.5 w-full rounded-2xl border border-[#cbd7d0] px-4 py-3 text-xl focus:border-[#0f5132] focus:outline-none"
                 />
               </div>
 
@@ -517,7 +601,7 @@ export function AdminDashboardClient() {
                 <select
                   value={missionStatus}
                   onChange={(e) => setMissionStatus(e.target.value as MissionStatus)}
-                  className="mt-1.5 w-full rounded-xl border border-[#cbd7d0] bg-white px-4 py-2.5 text-sm focus:border-[#0f5132] focus:outline-none sm:w-60"
+                  className="mt-1.5 min-h-[48px] w-full rounded-2xl border border-[#cbd7d0] bg-white px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:w-64 sm:text-sm"
                 >
                   <option value="active">فعال (Active)</option>
                   <option value="paused">عارضی موقوف (Paused)</option>
@@ -528,7 +612,7 @@ export function AdminDashboardClient() {
               <button
                 type="submit"
                 disabled={savingMission}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#0f5132] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0b3d26] disabled:opacity-60"
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0f5132] px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:opacity-60 sm:w-auto"
               >
                 <Save className="h-4 w-4" />
                 {savingMission ? "محفوظ ہو رہا ہے..." : "تبدیلیاں محفوظ کریں"}

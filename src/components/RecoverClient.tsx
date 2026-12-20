@@ -63,7 +63,7 @@ export function RecoverClient() {
             placeholder="DRD-XXXX-XXXX-XXXX"
             value={recoveryCode}
             onChange={(e) => setRecoveryCode(e.target.value.toUpperCase())}
-            className="font-mono mt-2 w-full rounded-xl border border-[#cbd7d0] bg-white px-4 py-3 text-center text-base font-semibold tracking-wider text-[#0f2419] placeholder:text-[#98aa9f] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15"
+            className="font-mono mt-2 min-h-[50px] w-full rounded-2xl border border-[#cbd7d0] bg-white px-4 py-3 text-center text-base font-semibold tracking-wider text-[#0f2419] placeholder:text-[#98aa9f] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15"
           />
         </div>
 
@@ -79,7 +79,7 @@ export function RecoverClient() {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-[#0f5132] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#0b3d26] disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-[50px] w-full rounded-2xl bg-[#0f5132] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
         >
           {submitting ? "تصدیق جاری ہے..." : "اکاؤنٹ بحال کریں"}
         </button>

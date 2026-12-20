@@ -1,23 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #ffffff;
-  --bg-subtle: #f6f9f7;
-  --border-subtle: #dfe8e2;
+  --bg-page: #f6f9f7;
+  --bg-card: #ffffff;
+  --border-subtle: #dde7e0;
   --text-primary: #0f2419;
   --text-secondary: #41594c;
   --green-primary: #0f5132;
   --green-primary-hover: #0b3d26;
   --green-accent: #198754;
   --green-soft: #e9f5ee;
+  --gold-accent: #b8944f;
 }
 
 html,
 body {
   background-color: var(--bg-page);
   color: var(--text-primary);
+  overflow-x: hidden;
   font-feature-settings: "kern" 1, "liga" 1;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .font-arabic {
@@ -31,6 +34,24 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+}
+
+.surface-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 1px 2px rgba(15, 36, 25, 0.04), 0 8px 24px -16px rgba(15, 81, 50, 0.14);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 @media print {
