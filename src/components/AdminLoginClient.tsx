@@ -26,35 +26,32 @@ export function AdminLoginClient() {
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || "داخل ہونے میں ناکامی ہوئی۔");
+        setError(data.error || "غلط معلومات");
         return;
       }
 
       router.push("/admin");
       router.refresh();
     } catch {
-      setError("سرور سے رابطہ قائم نہیں ہو سکا۔");
+      setError("انٹرنیٹ دستیاب نہیں ہے");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-[#dfe8e2] bg-white p-6 shadow-xs sm:p-8">
+    <div className="surface-card mx-auto w-full max-w-md rounded-3xl p-6 sm:p-8">
       <div className="text-center">
-        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#0f5132] text-white">
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#0f5132] text-white">
           <ShieldCheck className="h-6 w-6" />
         </div>
         <h1 className="mt-4 text-2xl font-bold text-[#0f2419]">منتظم لاگ ان</h1>
-        <p className="mt-1.5 text-xs leading-6 text-[#41594c]">
-          یہ صفحہ صرف مجاز منتظمین کے لیے محفوظ کیا گیا ہے۔
-        </p>
       </div>
 
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
           <label htmlFor="admin-email" className="block text-sm font-semibold text-[#0f2419]">
-            ای میل ایڈریس
+            ای میل
           </label>
           <input
             id="admin-email"
@@ -100,13 +97,13 @@ export function AdminLoginClient() {
           disabled={submitting}
           className="min-h-[50px] w-full rounded-2xl bg-[#0f5132] px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
         >
-          {submitting ? "تصدیق جاری ہے..." : "منتظم پینل کھولیں"}
+          {submitting ? "..." : "لاگ ان"}
         </button>
       </form>
 
-      <div className="mt-6 text-center text-xs text-[#41594c]">
+      <div className="mt-5 text-center text-xs text-[#41594c]">
         <Link href="/" className="hover:text-[#0f5132] hover:underline">
-          مرکزی صفحے پر واپس جائیں
+          واپس
         </Link>
       </div>
     </div>

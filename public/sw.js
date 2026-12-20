@@ -6,14 +6,13 @@
 //  - NEVER caches /api/* responses (protects privacy, auth sessions, & live totals).
 //  - Triggers Background Sync notification to clients when supported.
 
-const CACHE_VERSION = "durood-shell-v2";
-const STATIC_CACHE = "durood-static-v2";
+const CACHE_VERSION = "durood-shell-v3";
+const STATIC_CACHE = "durood-static-v3";
 
 const PRECACHE_URLS = [
   "/",
   "/dashboard",
   "/register",
-  "/recover",
   "/offline",
   "/manifest.webmanifest",
   "/icons/icon-192.png",

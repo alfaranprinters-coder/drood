@@ -169,7 +169,7 @@ test.describe("Durood Shareef Mission - Production Build E2E", () => {
     expect(swRes.status()).toBe(200);
   });
 
-  test("member registers with name only and receives recovery code", async ({ page }) => {
+  test("member registers with name only and goes straight to dashboard", async ({ page }) => {
     const state = {
       total: 0,
       target: 10000,
@@ -182,9 +182,10 @@ test.describe("Durood Shareef Mission - Production Build E2E", () => {
 
     await page.goto("/register");
     await page.getByLabel("آپ کا نام").fill("محمد احمد");
-    await page.getByRole("button", { name: "شمولیت اختیار کریں" }).click();
+    await page.getByRole("button", { name: "شروع کریں" }).click();
 
-    await expect(page.getByTestId("recovery-code-value")).toHaveText("DRD-ABCD-EFGH-7X9K");
+    await expect(page).toHaveURL(/\/dashboard/);
+    await expect(page.getByTestId("personal-total")).toHaveText("0");
   });
 
   test("offline submission persists across reload and auto-syncs when online (Tests 1, 4, 5, 6, 9, 11)", async ({

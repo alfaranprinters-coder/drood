@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Clock,
-  KeyRound,
   LogOut,
   Plus,
   RefreshCw,
@@ -89,10 +88,6 @@ export function DashboardClient({
   const [correctionReason, setCorrectionReason] = useState("");
   const [correctionSubmitting, setCorrectionSubmitting] = useState(false);
 
-  // Recovery code rotation modal state
-  const [newRecoveryCode, setNewRecoveryCode] = useState<string | null>(null);
-  const [rotatingCode, setRotatingCode] = useState(false);
-
   const memberIdRef = useRef<string | undefined>(initialSummary?.member.id);
   memberIdRef.current = summary?.member.id;
 
@@ -117,7 +112,6 @@ export function DashboardClient({
     try {
       const res = await fetch("/api/member/me", { cache: "no-store" });
       if (res.status === 401 || res.status === 503) {
-        // Check if we still have cached member summary (stay readable offline or notify)
         return null;
       }
       if (!res.ok) return null;
@@ -146,7 +140,6 @@ export function DashboardClient({
         }))
       );
 
-      // Load own correction requests
       const corrRes = await fetch("/api/corrections", { cache: "no-store" }).catch(() => null);
       if (corrRes?.ok) {
         const corrData = await corrRes.json();
@@ -213,7 +206,6 @@ export function DashboardClient({
     [fetchServerDashboard, refreshLocalQueue]
   );
 
-  // Initial load: hydrate from SSR or IndexedDB cache, then sync pending queue
   useEffect(() => {
     let active = true;
     const online = typeof navigator === "undefined" ? true : navigator.onLine;
@@ -251,7 +243,7 @@ export function DashboardClient({
           await triggerSync(false);
         }
       } else if (pending.length > 0 && active) {
-        setSyncState(online ? "pending" : "offline");
+        setSyncState("offline");
       }
 
       if (active) setLoadingInitial(false);
@@ -264,11 +256,9 @@ export function DashboardClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Automatic sync triggers: online event, visibilitychange, service worker message, retry timer
   useEffect(() => {
     const onOnline = () => {
       setIsOnline(true);
-      // Immediately retry non-permanent pending records when connectivity returns
       void triggerSync(false, true);
     };
     const onOffline = () => {
@@ -293,7 +283,6 @@ export function DashboardClient({
       navigator.serviceWorker.addEventListener("message", onSwMessage);
     }
 
-    // Backoff poll every 10s when pending items exist and online
     const interval = window.setInterval(() => {
       if (navigator.onLine && pendingEntries.some((p) => !p.permanentFailure)) {
         void triggerSync(false);
@@ -311,7 +300,6 @@ export function DashboardClient({
     };
   }, [pendingEntries, triggerSync]);
 
-  // Warn before closing tab if unsynchronized entries exist
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (pendingEntries.length > 0) {
@@ -329,25 +317,18 @@ export function DashboardClient({
 
     if (!summary) return;
     if (summary.member.status === "suspended") {
-      setFeedback({
-        kind: "error",
-        text: "آپ کا اکاؤنٹ فی الحال معطل ہے۔ اندراج کی اجازت نہیں ہے۔",
-      });
+      setFeedback({ kind: "error", text: "اکاؤنٹ معطل ہے" });
       return;
     }
 
     const parsed = parseQuantityInput(quantityInput);
     if (!parsed) {
-      setFeedback({
-        kind: "error",
-        text: "براہ کرم صرف درست مثبت مکمل عدد درج کریں (1 سے 10,000,000 تک)۔",
-      });
+      setFeedback({ kind: "error", text: "درست عدد درج کریں" });
       return;
     }
 
     setSubmitting(true);
     try {
-      // ALWAYS save to IndexedDB FIRST (offline-first architecture)
       await enqueueLocalSubmission({
         memberId: summary.member.id,
         missionId: summary.aggregate.mission_id,
@@ -360,17 +341,9 @@ export function DashboardClient({
       if (!navigator.onLine) {
         setIsOnline(false);
         setSyncState("offline");
-        setFeedback({
-          kind: "local",
-          text: `${formatCount(parsed)} مقامی طور پر محفوظ کر لیا گیا۔ انٹرنیٹ بحال ہوتے ہی خودکار طور پر سرور پر ہم آہنگ ہو جائے گا۔`,
-        });
+        setFeedback({ kind: "local", text: `${formatCount(parsed)} محفوظ (آف لائن)` });
         return;
       }
-
-      setFeedback({
-        kind: "local",
-        text: `${formatCount(parsed)} مقامی طور پر محفوظ، سرور سے تصدیق جاری ہے...`,
-      });
 
       setIsSyncing(true);
       setSyncState("syncing");
@@ -391,24 +364,15 @@ export function DashboardClient({
 
       if (res.synced > 0 && remaining.length === 0) {
         setSyncState("synced");
-        setFeedback({
-          kind: "success",
-          text: `${formatCount(parsed)} کامیابی سے مرکزی گنتی میں شامل ہو گیا۔`,
-        });
+        setFeedback({ kind: "success", text: `+${formatCount(parsed)} شامل ہو گیا` });
       } else if (remaining.some((r) => r.syncStatus === "failed")) {
         setSyncState("failed");
-        setFeedback({
-          kind: "local",
-          text: `${formatCount(parsed)} مقامی طور پر محفوظ ہے۔ سرور سے فوری رابطہ نہیں ہو سکا، خودکار دوبارہ کوشش کی جائے گی۔`,
-        });
+        setFeedback({ kind: "local", text: `${formatCount(parsed)} محفوظ (منتظر)` });
       } else {
         setSyncState("pending");
       }
     } catch {
-      setFeedback({
-        kind: "error",
-        text: "اندراج محفوظ کرنے میں دشواری پیش آئی۔ براہ کرم دوبارہ کوشش کریں۔",
-      });
+      setFeedback({ kind: "error", text: "محفوظ نہیں ہو سکا" });
     } finally {
       setSubmitting(false);
       setIsSyncing(false);
@@ -430,7 +394,7 @@ export function DashboardClient({
       if (correctionType === "adjust") {
         const qty = parseQuantityInput(correctionQty);
         if (!qty) {
-          setFeedback({ kind: "error", text: "نئی تعداد درست مثبت عدد ہونی چاہیے۔" });
+          setFeedback({ kind: "error", text: "درست عدد درج کریں" });
           setCorrectionSubmitting(false);
           return;
         }
@@ -444,51 +408,25 @@ export function DashboardClient({
       });
       const data = await res.json();
       if (!res.ok) {
-        setFeedback({ kind: "error", text: data.error || "درخواست جمع نہیں ہو سکی۔" });
+        setFeedback({ kind: "error", text: data.error || "ناکامی ہوئی" });
         return;
       }
 
       setCorrectionTarget(null);
       setCorrectionQty("");
       setCorrectionReason("");
-      setFeedback({
-        kind: "success",
-        text: "درستگی کی درخواست منتظم کو ارسال کر دی گئی ہے۔",
-      });
+      setFeedback({ kind: "success", text: "درخواست ارسال کر دی گئی" });
       await fetchServerDashboard();
     } catch {
-      setFeedback({
-        kind: "error",
-        text: "درستگی کی درخواست کے لیے انٹرنیٹ کنکشن درکار ہے۔",
-      });
+      setFeedback({ kind: "error", text: "انٹرنیٹ دستیاب نہیں ہے" });
     } finally {
       setCorrectionSubmitting(false);
     }
   };
 
-  const handleRotateRecoveryCode = async () => {
-    setRotatingCode(true);
-    try {
-      const res = await fetch("/api/member/rotate-recovery", { method: "POST" });
-      const data = await res.json();
-      if (res.ok && data.recoveryCode) {
-        setNewRecoveryCode(data.recoveryCode);
-        await fetchServerDashboard();
-      } else {
-        setFeedback({ kind: "error", text: data.error || "ریکوری کوڈ تبدیل نہیں ہو سکا۔" });
-      }
-    } catch {
-      setFeedback({ kind: "error", text: "انٹرنیٹ کنکشن دستیاب نہیں ہے۔" });
-    } finally {
-      setRotatingCode(false);
-    }
-  };
-
   const handleLogout = async () => {
     if (pendingEntries.length > 0) {
-      const confirmed = window.confirm(
-        `آپ کے ${pendingEntries.length} اندراجات ابھی ہم آہنگ نہیں ہوئے۔ کیا آپ واقعی لاگ آؤٹ کرنا چاہتے ہیں؟`
-      );
+      const confirmed = window.confirm(`${pendingEntries.length} اندراجات منتظر ہیں۔ لاگ آؤٹ کریں؟`);
       if (!confirmed) return;
     }
     await fetch("/api/member/logout", { method: "POST" }).catch(() => {});
@@ -498,9 +436,8 @@ export function DashboardClient({
 
   if (loadingInitial) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-white text-sm text-[#41594c]">
-        <RefreshCw className="ml-2 h-4 w-4 animate-spin text-[#0f5132]" />
-        ڈیش بورڈ لوڈ ہو رہا ہے...
+      <div className="flex min-h-screen items-center justify-center bg-[#f6f9f7]">
+        <RefreshCw className="h-5 w-5 animate-spin text-[#0f5132]" />
       </div>
     );
   }
@@ -508,25 +445,13 @@ export function DashboardClient({
   if (!summary) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f6f9f7] p-6">
-        <div className="max-w-md rounded-2xl border border-[#dfe8e2] bg-white p-8 text-center">
-          <h1 className="text-xl font-bold text-[#0f2419]">درود شریف مشن</h1>
-          <p className="mt-2 text-sm text-[#41594c]">
-            ڈیش بورڈ دیکھنے کے لیے براہ کرم نام سے شمولیت اختیار کریں یا ریکوری کوڈ استعمال کریں۔
-          </p>
-          <div className="mt-5 flex justify-center gap-3">
-            <Link
-              href="/register"
-              className="rounded-xl bg-[#0f5132] px-5 py-2.5 text-sm font-bold text-white"
-            >
-              شمولیت
-            </Link>
-            <Link
-              href="/recover"
-              className="rounded-xl border border-[#dfe8e2] px-5 py-2.5 text-sm font-semibold text-[#0f5132]"
-            >
-              بحالی
-            </Link>
-          </div>
+        <div className="surface-card w-full max-w-sm rounded-3xl p-8 text-center">
+          <Link
+            href="/register"
+            className="inline-flex min-h-[50px] w-full items-center justify-center rounded-2xl bg-[#0f5132] px-6 py-3 text-base font-bold text-white"
+          >
+            شامل ہوں
+          </Link>
         </div>
       </div>
     );
@@ -538,13 +463,12 @@ export function DashboardClient({
 
   return (
     <div className="pb-safe min-h-screen bg-[#f6f9f7]">
-      {/* Sleek Mobile-First Sticky Header */}
       <header className="sticky top-0 z-20 border-b border-[#dde7e0] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Link
               href="/"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0f5132] to-[#198754] text-sm font-bold text-white shadow-xs"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0f5132] to-[#198754] text-xs font-bold text-white shadow-xs"
             >
               ذکر
             </Link>
@@ -552,30 +476,25 @@ export function DashboardClient({
               <h1 className="truncate text-base font-bold text-[#0f2419] sm:text-lg">
                 {aggregate.title}
               </h1>
-              <p className="truncate text-xs text-[#41594c]">
-                خوش آمدید،{" "}
-                <span className="font-semibold text-[#0f2419]">
-                  {summary.member.display_name}
-                </span>
+              <p className="truncate text-xs font-semibold text-[#41594c]">
+                {summary.member.display_name}
               </p>
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={handleLogout}
-              title="لاگ آؤٹ"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#dde7e0] bg-white text-[#41594c] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 active:scale-95"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            title="لاگ آؤٹ"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#dde7e0] bg-white text-[#41594c] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 active:scale-95"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-6 sm:px-6 sm:py-7">
-        {/* Clean Connection & Sync Status Bar */}
+      <main className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
+        {/* Compact Status Strip */}
         <div className="surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 sm:px-4">
           <SyncStatusBadge
             isOnline={isOnline}
@@ -586,53 +505,34 @@ export function DashboardClient({
           />
           {lastSyncAt && (
             <span className="text-[11px] text-[#6b7d72]">
-              آخری ہم آہنگی: {formatDateTime(lastSyncAt)}
+              {formatDateTime(lastSyncAt)}
             </span>
           )}
         </div>
-        {/* Warning when unsynchronized local records exist */}
+
         {pendingCount > 0 && (
           <div
             data-testid="unsynced-warning-banner"
-            className="flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-xs leading-6 text-amber-950"
+            className="flex items-center gap-2.5 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-950"
           >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
-            <div>
-              <strong className="font-bold">
-                آپ کے {pendingCount} اندراجات ابھی ہم آہنگی کے منتظر ہیں۔
-              </strong>{" "}
-              براہ کرم براؤزر کا ڈیٹا یا کیشے صاف نہ کریں جب تک تمام اندراجات کامیابی سے
-              سرور پر محفوظ نہ ہو جائیں۔
-            </div>
+            <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+            <span>{pendingCount} منتظر</span>
           </div>
         )}
 
         {summary.member.status === "suspended" && (
-          <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-xs leading-6 text-red-900">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
-            <div>
-              آپ کا اکاؤنٹ فی الحال منتظم کی جانب سے معطل ہے۔ نئے اندراجات عارضی طور پر بند ہیں۔
-            </div>
+          <div className="flex items-center gap-2.5 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-900">
+            <ShieldAlert className="h-4 w-4 shrink-0" />
+            <span>اکاؤنٹ معطل ہے</span>
           </div>
         )}
 
-        {/* Mission Text + Collective Target / Total / Remaining / Progress Bar */}
         <CollectiveProgressCard aggregate={aggregate} />
 
-        {/* Mobile-first two-column row: Submission Form + Personal Total */}
-        <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-5">
-          {/* Submission Form */}
-          <section className="surface-card rounded-3xl p-5 md:col-span-3 sm:p-6">
-            <h2 className="text-base font-bold text-[#0f2419]">
-              اپنی تعداد شامل کریں
-            </h2>
-            <p className="mt-1 text-xs leading-6 text-[#41594c]">
-              {missionPaused
-                ? "مشن فی الحال موقوف یا مکمل ہے۔ نئے اندراجات قبول نہیں کیے جا رہے۔"
-                : "منتخب ذکر یا درود کی پڑھی ہوئی تعداد درج کریں۔ انٹرنیٹ نہ ہونے پر بھی آپ کا اندراج محفوظ رہے گا۔"}
-            </p>
-
-            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+        {/* Input Card + Personal Total */}
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-5">
+          <section className="surface-card rounded-3xl p-4 md:col-span-3 sm:p-6">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {PRESET_COUNTS.map((preset) => (
                   <button
@@ -653,11 +553,11 @@ export function DashboardClient({
                   inputMode="numeric"
                   dir="ltr"
                   data-testid="quantity-input"
-                  placeholder="تعداد لکھیں (مثلاً 100)"
+                  placeholder="100"
                   disabled={missionPaused || summary.member.status === "suspended"}
                   value={quantityInput}
                   onChange={(e) => setQuantityInput(e.target.value)}
-                  className="font-sans min-h-[54px] flex-1 rounded-2xl border border-[#c5d4cb] bg-white px-4 py-3 text-center text-2xl font-bold text-[#0f2419] tabular-nums placeholder:text-sm placeholder:font-normal placeholder:text-[#869a8e] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15 disabled:bg-[#f6f9f7]"
+                  className="font-sans min-h-[54px] flex-1 rounded-2xl border border-[#c5d4cb] bg-white px-4 py-3 text-center text-2xl font-bold text-[#0f2419] tabular-nums placeholder:text-[#98aa9f] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15 disabled:bg-[#f6f9f7]"
                 />
                 <button
                   type="submit"
@@ -670,7 +570,7 @@ export function DashboardClient({
                   className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0f5132] px-7 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:text-sm"
                 >
                   <Plus className="h-5 w-5 sm:h-4 sm:w-4" />
-                  {submitting ? "محفوظ ہو رہا ہے..." : "شامل کریں"}
+                  {submitting ? "..." : "شامل کریں"}
                 </button>
               </div>
 
@@ -678,7 +578,7 @@ export function DashboardClient({
                 <div
                   role="status"
                   data-testid="submission-feedback"
-                  className={`flex items-start gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-medium leading-6 ${
+                  className={`flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
                     feedback.kind === "success"
                       ? "border-[#b8dcc6] bg-[#e9f5ee] text-[#0f5132]"
                       : feedback.kind === "local"
@@ -687,11 +587,11 @@ export function DashboardClient({
                   }`}
                 >
                   {feedback.kind === "success" ? (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
                   ) : feedback.kind === "local" ? (
-                    <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                    <Clock className="h-4 w-4 shrink-0" />
                   ) : (
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
                   )}
                   <span>{feedback.text}</span>
                 </div>
@@ -699,109 +599,45 @@ export function DashboardClient({
             </form>
           </section>
 
-          {/* Personal Total Card */}
-          <section className="flex flex-col justify-between rounded-3xl bg-gradient-to-br from-[#0f5132] to-[#0b3b24] p-5 text-white shadow-sm md:col-span-2 sm:p-6">
-            <div>
-              <div className="text-xs font-medium text-[#cbe8d8]">آپ کا ذاتی کل (تصدیق شدہ)</div>
-              <div
-                data-testid="personal-total"
-                className="font-sans mt-2 text-4xl font-bold tracking-tight tabular-nums"
-              >
-                {formatCount(summary.personal_total)}
-              </div>
-              <p className="mt-2 text-xs leading-6 text-[#d6ede0]">
-                یہ تعداد براہِ راست مرکزی ڈیٹا بیس کے تصدیق شدہ کھاتے سے شمار کی جاتی ہے۔
-              </p>
-            </div>
-
-            <div className="mt-5 space-y-2 border-t border-white/15 pt-4 text-xs text-[#d6ede0]">
-              <div className="flex items-center justify-between">
-                <span>ریکوری کوڈ:</span>
-                <span dir="ltr" className="font-mono font-semibold text-white">
-                  {summary.member.recovery_code_hint}
-                </span>
-              </div>
-              {lastSyncAt && (
-                <div className="flex items-center justify-between">
-                  <span>آخری ہم آہنگی:</span>
-                  <span>{formatDateTime(lastSyncAt)}</span>
-                </div>
-              )}
-              <button
-                type="button"
-                disabled={rotatingCode || !isOnline}
-                onClick={handleRotateRecoveryCode}
-                className="mt-2 inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-white/20 disabled:opacity-50"
-              >
-                <KeyRound className="h-3.5 w-3.5" />
-                {rotatingCode ? "تبدیل ہو رہا ہے..." : "نیا ریکوری کوڈ حاصل کریں"}
-              </button>
+          <section className="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-[#0f5132] to-[#0b3b24] p-6 text-center text-white shadow-sm md:col-span-2">
+            <div className="text-xs font-semibold text-[#cbe8d8]">میرا کل</div>
+            <div
+              data-testid="personal-total"
+              className="font-sans mt-2 break-all text-4xl font-bold tracking-tight tabular-nums sm:text-5xl"
+            >
+              {formatCount(summary.personal_total)}
             </div>
           </section>
         </div>
 
-        {/* Newly rotated recovery code modal/banner */}
-        {newRecoveryCode && (
-          <div className="rounded-2xl border-2 border-[#0f5132] bg-[#e9f5ee] p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold text-[#0f5132]">
-                  آپ کا نیا ریکوری کوڈ جاری کر دیا گیا ہے
-                </h3>
-                <p className="mt-1 text-xs text-[#41594c]">
-                  پرانا کوڈ غیر فعال ہو گیا ہے۔ اسے محفوظ جگہ پر نوٹ کر لیں۔
-                </p>
-                <div
-                  dir="ltr"
-                  className="font-mono mt-3 inline-block select-all rounded-lg bg-white px-4 py-2 text-lg font-bold tracking-widest text-[#0f5132]"
-                >
-                  {newRecoveryCode}
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setNewRecoveryCode(null)}
-                className="rounded-lg p-1 text-[#0f5132] hover:bg-white/60"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Pending Offline Queue */}
+        {/* Pending Queue */}
         {pendingEntries.length > 0 && (
-          <section className="rounded-2xl border border-amber-300 bg-white p-5 sm:p-6">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-amber-950">
-                مقامی طور پر محفوظ (ہم آہنگی کے منتظر)
-              </h2>
+          <section className="surface-card rounded-3xl border-amber-300 p-4 sm:p-5">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 className="text-sm font-bold text-amber-950">منتظر</h2>
               <button
                 type="button"
                 disabled={isSyncing}
                 onClick={() => void triggerSync(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-50"
+                className="inline-flex min-h-[34px] items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-amber-700 disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? "animate-spin" : ""}`} />
-                دوبارہ کوشش کریں
+                ہم آہنگ کریں
               </button>
             </div>
-            <div className="divide-y divide-[#dfe8e2]">
+            <div className="divide-y divide-[#eef3f0]">
               {pendingEntries.map((item) => (
                 <div
                   key={item.clientSubmissionId}
                   data-testid="pending-entry-row"
-                  className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                  className="flex items-center justify-between gap-3 py-3 text-sm"
                 >
                   <div>
                     <div className="font-sans font-bold text-[#0f2419] tabular-nums">
                       {formatCount(item.quantity)}
                     </div>
-                    <div className="text-xs text-[#41594c]">
+                    <div className="text-xs text-[#6b7d72]">
                       {formatDateTime(item.clientSubmittedAt)}
-                      {item.lastError && (
-                        <span className="mr-2 text-red-700">— {item.lastError}</span>
-                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -815,9 +651,9 @@ export function DashboardClient({
                       }`}
                     >
                       {item.syncStatus === "syncing"
-                        ? "ہم آہنگی جاری"
+                        ? "جاری"
                         : item.syncStatus === "failed"
-                        ? "ناکام (محفوظ ہے)"
+                        ? "ناکام"
                         : "منتظر"}
                     </span>
                     {item.permanentFailure && (
@@ -827,7 +663,6 @@ export function DashboardClient({
                           await dismissPermanentFailedSubmission(item.clientSubmissionId);
                           await refreshLocalQueue(summary.member.id);
                         }}
-                        title="مسترد شدہ اندراج ہٹائیں"
                         className="rounded-lg p-1 text-red-600 hover:bg-red-50"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -840,19 +675,16 @@ export function DashboardClient({
           </section>
         )}
 
-        {/* Personal Confirmed History */}
-        <section className="rounded-2xl border border-[#dfe8e2] bg-white p-5 sm:p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold text-[#0f2419]">آپ کی ذاتی تاریخ</h2>
-            <span className="text-xs text-[#41594c]">صرف آپ کو نظر آتی ہے</span>
-          </div>
+        {/* Personal History */}
+        <section className="surface-card rounded-3xl p-4 sm:p-6">
+          <h2 className="mb-3 text-sm font-bold text-[#0f2419] sm:text-base">تاریخ</h2>
 
           {syncedEntries.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[#dfe8e2] bg-[#f6f9f7] py-10 text-center text-sm text-[#41594c]">
-              ابھی تک کوئی تصدیق شدہ اندراج موجود نہیں ہے۔
+            <div className="rounded-2xl border border-dashed border-[#dde7e0] bg-[#f8fbf9] py-8 text-center text-xs text-[#6b7d72]">
+              —
             </div>
           ) : (
-            <div className="divide-y divide-[#dfe8e2]">
+            <div className="divide-y divide-[#eef3f0]">
               {syncedEntries.map((entry) => {
                 const isReversal = entry.entry_type === "reversal";
                 const isReversed = entry.status === "reversed";
@@ -861,7 +693,7 @@ export function DashboardClient({
                   <div
                     key={entry.id}
                     data-testid="synced-entry-row"
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"
+                    className="flex items-center justify-between gap-3 py-3 text-sm"
                   >
                     <div>
                       <div className="flex items-center gap-2">
@@ -877,19 +709,18 @@ export function DashboardClient({
                           {isReversal ? "" : "+"}
                           {formatCount(entry.quantity)}
                         </span>
-                        <span className="text-xs text-[#41594c]">
-                          {isReversal
-                            ? "واپسی/منسوخی اندراج"
-                            : isAdjustment
-                            ? "درست شدہ اندراج"
-                            : isReversed
-                            ? "واپس کر دیا گیا"
-                            : "تصدیق شدہ"}
-                        </span>
+                        {(isReversal || isReversed || isAdjustment) && (
+                          <span className="text-[11px] font-medium text-[#6b7d72]">
+                            {isReversal
+                              ? "واپسی"
+                              : isAdjustment
+                              ? "درست شدہ"
+                              : "واپس شدہ"}
+                          </span>
+                        )}
                       </div>
-                      <div className="mt-0.5 text-xs text-[#6b7d72]">
+                      <div className="text-xs text-[#6b7d72]">
                         {formatDateTime(entry.server_created_at)}
-                        {entry.reason && <span className="mr-2">({entry.reason})</span>}
                       </div>
                     </div>
 
@@ -902,9 +733,9 @@ export function DashboardClient({
                           setCorrectionQty("");
                           setCorrectionReason("");
                         }}
-                        className="rounded-lg border border-[#dfe8e2] px-2.5 py-1 text-xs font-medium text-[#41594c] transition hover:border-[#0f5132] hover:text-[#0f5132]"
+                        className="min-h-[34px] rounded-xl border border-[#dde7e0] px-3 py-1 text-xs font-medium text-[#41594c] transition hover:border-[#0f5132] hover:text-[#0f5132]"
                       >
-                        درستگی کی درخواست
+                        درستگی
                       </button>
                     )}
                   </div>
@@ -914,13 +745,11 @@ export function DashboardClient({
           )}
         </section>
 
-        {/* Member's Correction Requests */}
+        {/* Correction Requests */}
         {corrections.length > 0 && (
-          <section className="rounded-2xl border border-[#dfe8e2] bg-white p-5 sm:p-6">
-            <h2 className="mb-3 text-base font-bold text-[#0f2419]">
-              میری درستگی کی درخواستیں
-            </h2>
-            <div className="divide-y divide-[#dfe8e2]">
+          <section className="surface-card rounded-3xl p-4 sm:p-6">
+            <h2 className="mb-3 text-sm font-bold text-[#0f2419]">درخواستیں</h2>
+            <div className="divide-y divide-[#eef3f0]">
               {corrections.map((req) => (
                 <div
                   key={req.id}
@@ -929,14 +758,12 @@ export function DashboardClient({
                   <div>
                     <span className="font-semibold text-[#0f2419]">
                       {req.request_type === "reverse"
-                        ? "واپسی کی درخواست"
-                        : `تبدیلی تا ${formatCount(req.requested_quantity || "0")}`}
+                        ? "واپسی"
+                        : formatCount(req.requested_quantity || "0")}
                     </span>
                     <span className="mr-2 text-[#41594c]">— {req.reason}</span>
                     {req.admin_note && (
-                      <div className="mt-0.5 text-[#0f5132]">
-                        منتظم کا نوٹ: {req.admin_note}
-                      </div>
+                      <div className="mt-0.5 text-[#0f5132]">{req.admin_note}</div>
                     )}
                   </div>
                   <span
@@ -961,95 +788,78 @@ export function DashboardClient({
         )}
       </main>
 
-      {/* Correction Request Modal */}
+      {/* Correction Modal */}
       {correctionTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4">
+          <div className="pb-safe w-full max-w-md rounded-t-3xl bg-white p-6 shadow-xl sm:rounded-3xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold text-[#0f2419]">درستگی کی درخواست</h3>
+              <h3 className="text-base font-bold text-[#0f2419]">درستگی</h3>
               <button
                 type="button"
                 onClick={() => setCorrectionTarget(null)}
-                className="rounded-lg p-1 text-[#41594c] hover:bg-[#f6f9f7]"
+                className="rounded-lg p-1.5 text-[#41594c] hover:bg-[#f6f9f7]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <p className="mt-1 text-xs text-[#41594c]">
-              اصل تعداد:{" "}
-              <strong className="font-sans text-[#0f5132] tabular-nums">
-                {formatCount(correctionTarget.quantity)}
-              </strong>{" "}
-              — منتظم کی منظوری کے بعد آڈٹ شدہ واپسی/تبدیلی درج ہوگی۔
-            </p>
 
             <form onSubmit={handleCorrectionSubmit} className="mt-4 space-y-3">
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   onClick={() => setCorrectionType("reverse")}
-                  className={`rounded-xl border py-2 text-xs font-semibold ${
+                  className={`min-h-[42px] rounded-xl border text-xs font-semibold ${
                     correctionType === "reverse"
                       ? "border-[#0f5132] bg-[#e9f5ee] text-[#0f5132]"
                       : "border-[#dfe8e2] text-[#41594c]"
                   }`}
                 >
-                  مکمل واپس کریں
+                  واپسی
                 </button>
                 <button
                   type="button"
                   onClick={() => setCorrectionType("adjust")}
-                  className={`rounded-xl border py-2 text-xs font-semibold ${
+                  className={`min-h-[42px] rounded-xl border text-xs font-semibold ${
                     correctionType === "adjust"
                       ? "border-[#0f5132] bg-[#e9f5ee] text-[#0f5132]"
                       : "border-[#dfe8e2] text-[#41594c]"
                   }`}
                 >
-                  تعداد تبدیل کریں
+                  تبدیلی
                 </button>
               </div>
 
               {correctionType === "adjust" && (
-                <div>
-                  <label className="block text-xs font-semibold text-[#0f2419]">
-                    درست تعداد
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    dir="ltr"
-                    required
-                    value={correctionQty}
-                    onChange={(e) => setCorrectionQty(e.target.value)}
-                    placeholder="نئی تعداد"
-                    className="font-sans mt-1 w-full rounded-xl border border-[#cbd7d0] px-3 py-2 text-center text-base font-semibold tabular-nums focus:border-[#0f5132] focus:outline-none"
-                  />
-                </div>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  dir="ltr"
+                  required
+                  value={correctionQty}
+                  onChange={(e) => setCorrectionQty(e.target.value)}
+                  placeholder="نئی تعداد"
+                  className="font-sans min-h-[48px] w-full rounded-2xl border border-[#cbd7d0] px-3 py-2 text-center text-base font-semibold tabular-nums focus:border-[#0f5132] focus:outline-none"
+                />
               )}
 
-              <div>
-                <label className="block text-xs font-semibold text-[#0f2419]">
-                  وجہ
-                </label>
-                <textarea
-                  required
-                  minLength={3}
-                  maxLength={500}
-                  rows={3}
-                  value={correctionReason}
-                  onChange={(e) => setCorrectionReason(e.target.value)}
-                  placeholder="مثال: غلطی سے دو مرتبہ اندراج ہو گیا تھا"
-                  className="mt-1 w-full rounded-xl border border-[#cbd7d0] px-3 py-2 text-sm focus:border-[#0f5132] focus:outline-none"
-                />
-              </div>
+              <textarea
+                required
+                minLength={3}
+                maxLength={500}
+                rows={3}
+                value={correctionReason}
+                onChange={(e) => setCorrectionReason(e.target.value)}
+                placeholder="وجہ"
+                className="w-full rounded-2xl border border-[#cbd7d0] px-3.5 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
+              />
 
               <button
                 type="submit"
                 disabled={correctionSubmitting}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0f5132] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0b3d26] disabled:opacity-60"
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0f5132] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#0b3d26] disabled:opacity-60"
               >
                 <Send className="h-4 w-4" />
-                {correctionSubmitting ? "ارسال ہو رہا ہے..." : "درخواست ارسال کریں"}
+                {correctionSubmitting ? "..." : "ارسال"}
               </button>
             </form>
           </div>

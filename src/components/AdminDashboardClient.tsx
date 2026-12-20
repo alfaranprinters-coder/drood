@@ -286,16 +286,16 @@ export function AdminDashboardClient() {
   if (!overview) return null;
 
   const tabs: Array<{ id: AdminTab; label: string; badge?: number }> = [
-    { id: "overview", label: "جائزہ و رپورٹس" },
-    { id: "mission", label: "مشن ترتیبات" },
+    { id: "overview", label: "جائزہ" },
+    { id: "mission", label: "ذکر و ہدف" },
     { id: "members", label: "اراکین", badge: overview.metrics.totalMembers },
-    { id: "ledger", label: "کھاتہ (Ledger)" },
+    { id: "ledger", label: "کھاتہ" },
     {
       id: "corrections",
-      label: "درستگی درخواستیں",
+      label: "درخواستیں",
       badge: overview.metrics.pendingCorrections,
     },
-    { id: "audit", label: "آڈٹ لاگ" },
+    { id: "audit", label: "لاگ" },
   ];
 
   return (
@@ -308,11 +308,8 @@ export function AdminDashboardClient() {
             </div>
             <div>
               <h1 className="text-lg font-bold text-[#0f2419]">
-                منتظم پینل — {overview.aggregate.title}
+                {overview.aggregate.title}
               </h1>
-              <p className="text-xs text-[#41594c]">
-                مرکزی نگرانی، درود یا ذکر کا انتخاب، ہدف اور رپورٹس
-              </p>
             </div>
           </div>
 
@@ -424,11 +421,8 @@ export function AdminDashboardClient() {
 
             {/* CSV Exports */}
             <section className="rounded-2xl border border-[#dfe8e2] bg-white p-5 sm:p-6">
-              <h2 className="text-base font-bold text-[#0f2419]">CSV رپورٹس برآمد کریں</h2>
-              <p className="mt-1 text-xs text-[#41594c]">
-                بیک اپ اور آڈٹ کے لیے مکمل فائلیں UTF-8 فارمیٹ میں ڈاؤن لوڈ کریں۔
-              </p>
-              <div className="mt-4 flex flex-wrap gap-3">
+              <h2 className="text-base font-bold text-[#0f2419]">CSV</h2>
+              <div className="mt-3 flex flex-wrap gap-3">
                 <a
                   href="/api/admin/export?type=entries"
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[#0f5132] px-4 py-2 text-xs font-bold text-white hover:bg-[#0b3d26]"
@@ -497,35 +491,23 @@ export function AdminDashboardClient() {
         {/* MISSION / ZIKR CONFIGURATION TAB */}
         {activeTab === "mission" && (
           <section className="surface-card rounded-3xl p-4 sm:p-6">
-            <h2 className="text-lg font-bold text-[#0f2419]">
-              درود یا ذکر اور ہدف کی ترتیبات
-            </h2>
-            <p className="mt-1 text-xs leading-6 text-[#41594c]">
-              آپ اپنی مرضی سے درود شریف یا کوئی بھی ذکر، اس کا عنوان، عربی متن اور اجتماعی ہدف
-              متعین کر سکتے ہیں۔ تبدیلیاں فوراً تمام اراکین کے ڈیش بورڈ پر ظاہر ہوں گی۔
-            </p>
+            <h2 className="text-base font-bold text-[#0f2419]">ذکر و ہدف</h2>
 
-            {/* 1-Tap Zikr/Durood Templates */}
-            <div className="mt-5 rounded-2xl border border-[#dde7e0] bg-[#f8fbf9] p-3.5 sm:p-4">
-              <div className="mb-2.5 text-xs font-bold text-[#0f5132]">
-                تیز انتخاب (آسان ٹیمپلیٹس) — یا نیچے اپنی مرضی کا متن لکھیں:
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {ZIKR_TEMPLATES.map((tpl) => (
-                  <button
-                    key={tpl.label}
-                    type="button"
-                    onClick={() => {
-                      setTitle(tpl.title);
-                      setDescription(tpl.description);
-                      setDuroodTextAr(tpl.duroodTextAr);
-                    }}
-                    className="min-h-[38px] rounded-xl border border-[#b8dcc6] bg-white px-3 py-1.5 text-xs font-semibold text-[#0f5132] transition hover:bg-[#e9f5ee] active:scale-[0.98]"
-                  >
-                    {tpl.label}
-                  </button>
-                ))}
-              </div>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {ZIKR_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.label}
+                  type="button"
+                  onClick={() => {
+                    setTitle(tpl.title);
+                    setDescription(tpl.description);
+                    setDuroodTextAr(tpl.duroodTextAr);
+                  }}
+                  className="min-h-[38px] rounded-xl border border-[#b8dcc6] bg-[#f8fbf9] px-3 py-1.5 text-xs font-semibold text-[#0f5132] transition hover:bg-[#e9f5ee] active:scale-[0.98]"
+                >
+                  {tpl.label}
+                </button>
+              ))}
             </div>
 
             <form onSubmit={handleSaveMission} className="mt-5 space-y-4">
