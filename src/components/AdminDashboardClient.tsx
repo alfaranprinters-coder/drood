@@ -13,6 +13,7 @@ import {
   RotateCcw,
   Save,
   ShieldCheck,
+  UserPlus,
   Users,
   XCircle,
 } from "lucide-react";
@@ -26,7 +27,17 @@ import type {
 } from "@/lib/types";
 import { formatCount, formatDateTime } from "@/lib/ledger";
 
-type AdminTab = "overview" | "mission" | "members" | "ledger" | "corrections" | "audit";
+type AdminTab = "overview" | "mission" | "members" | "ledger" | "corrections" | "admins" | "audit";
+
+interface AdminUserRow {
+  user_id: string;
+  email: string;
+  role: "admin" | "super_admin";
+  is_active: boolean;
+  display_label: string | null;
+  created_at: string;
+  is_self: boolean;
+}
 
 const ZIKR_TEMPLATES: Array<{
   label: string;
@@ -82,6 +93,10 @@ interface LedgerAdminEntry {
 }
 
 interface OverviewPayload {
+  admin: {
+    id: string;
+    role: "admin" | "super_admin";
+  };
   aggregate: MissionAggregate;
   members: AdminMemberStat[];
   datewise: AdminDatewiseRow[];
@@ -106,6 +121,12 @@ export function AdminDashboardClient() {
   const [entries, setEntries] = useState<LedgerAdminEntry[]>([]);
   const [corrections, setCorrections] = useState<CorrectionRequestItem[]>([]);
   const [auditLogs, setAuditLogs] = useState<AdminAuditLog[]>([]);
+  const [adminUsers, setAdminUsers] = useState<AdminUserRow[]>([]);
+  const [newAdminEmail, setNewAdminEmail] = useState("");
+  const [newAdminPassword, setNewAdminPassword] = useState("");
+  const [newAdminLabel, setNewAdminLabel] = useState("");
+  const [newAdminRole, setNewAdminRole] = useState<"admin" | "super_admin">("admin");
+  const [addingAdmin, setAddingAdmin] = useState(false);
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
 
   // Mission edit form state
@@ -137,15 +158,19 @@ export function AdminDashboardClient() {
       setTargetCount(ovData.aggregate.target_count);
       setMissionStatus(ovData.aggregate.status);
 
-      const [enRes, coRes, auRes] = await Promise.all([
+      const [enRes, coRes, auRes, adRes] = await Promise.all([
         fetch("/api/admin/entries?limit=100", { cache: "no-store" }),
         fetch("/api/admin/corrections", { cache: "no-store" }),
         fetch("/api/admin/audit-logs", { cache: "no-store" }),
+        ovData.admin?.role === "super_admin"
+          ? fetch("/api/admin/admins", { cache: "no-store" })
+          : Promise.resolve(null),
       ]);
 
       if (enRes.ok) setEntries((await enRes.json()).entries ?? []);
       if (coRes.ok) setCorrections((await coRes.json()).requests ?? []);
       if (auRes.ok) setAuditLogs((await auRes.json()).logs ?? []);
+      if (adRes?.ok) setAdminUsers((await adRes.json()).admins ?? []);
     } finally {
       setLoading(false);
     }
@@ -268,6 +293,55 @@ export function AdminDashboardClient() {
     await loadAll();
   };
 
+  const handleAddAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(null);
+    setAddingAdmin(true);
+    try {
+      const res = await fetch("/api/admin/admins", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: newAdminEmail.trim(),
+          password: newAdminPassword,
+          displayLabel: newAdminLabel.trim() || undefined,
+          role: newAdminRole,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setMessage({ kind: "err", text: data.error || "ایڈمن شامل نہیں ہو سکا" });
+        return;
+      }
+      setNewAdminEmail("");
+      setNewAdminPassword("");
+      setNewAdminLabel("");
+      setNewAdminRole("admin");
+      setMessage({ kind: "ok", text: `${data.admin?.email} ایڈمن بن گیا` });
+      await loadAll();
+    } finally {
+      setAddingAdmin(false);
+    }
+  };
+
+  const handleToggleAdminActive = async (target: AdminUserRow) => {
+    const res = await fetch(`/api/admin/admins/${target.user_id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isActive: !target.is_active }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      setMessage({ kind: "err", text: data.error || "تبدیلی ناکام" });
+      return;
+    }
+    setMessage({
+      kind: "ok",
+      text: !target.is_active ? "ایڈمن فعال کر دیا گیا" : "ایڈمن معطل کر دیا گیا",
+    });
+    await loadAll();
+  };
+
   const handleLogout = async () => {
     await fetch("/api/member/logout", { method: "POST" }).catch(() => {});
     router.push("/admin/login");
@@ -295,6 +369,9 @@ export function AdminDashboardClient() {
       label: "درخواستیں",
       badge: overview.metrics.pendingCorrections,
     },
+    ...(overview.admin?.role === "super_admin"
+      ? [{ id: "admins" as AdminTab, label: "ایڈمنز", badge: adminUsers.length }]
+      : []),
     { id: "audit", label: "لاگ" },
   ];
 
@@ -792,6 +869,102 @@ export function AdminDashboardClient() {
               </div>
             )}
           </section>
+        )}
+
+        {/* ADMINS TAB (super_admin only) */}
+        {activeTab === "admins" && overview.admin?.role === "super_admin" && (
+          <div className="space-y-4">
+            <section className="surface-card rounded-3xl p-4 sm:p-6">
+              <h2 className="mb-4 text-base font-bold text-[#0f2419]">نیا ایڈمن</h2>
+              <form onSubmit={handleAddAdmin} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <input
+                  type="email"
+                  dir="ltr"
+                  required
+                  value={newAdminEmail}
+                  onChange={(e) => setNewAdminEmail(e.target.value)}
+                  placeholder="email@example.com"
+                  className="font-sans min-h-[48px] rounded-2xl border border-[#cbd7d0] px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
+                />
+                <input
+                  type="password"
+                  dir="ltr"
+                  value={newAdminPassword}
+                  onChange={(e) => setNewAdminPassword(e.target.value)}
+                  placeholder="پاس ورڈ (نئے اکاؤنٹ کے لیے، کم از کم 8 حروف)"
+                  className="font-sans min-h-[48px] rounded-2xl border border-[#cbd7d0] px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
+                />
+                <input
+                  type="text"
+                  value={newAdminLabel}
+                  onChange={(e) => setNewAdminLabel(e.target.value)}
+                  placeholder="نام (اختیاری)"
+                  className="min-h-[48px] rounded-2xl border border-[#cbd7d0] px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
+                />
+                <select
+                  value={newAdminRole}
+                  onChange={(e) => setNewAdminRole(e.target.value as "admin" | "super_admin")}
+                  className="min-h-[48px] rounded-2xl border border-[#cbd7d0] bg-white px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
+                >
+                  <option value="admin">ایڈمن</option>
+                  <option value="super_admin">سپر ایڈمن</option>
+                </select>
+                <div className="sm:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={addingAdmin}
+                    className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0f5132] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#0b3d26] disabled:opacity-60 sm:w-auto"
+                  >
+                    <UserPlus className="h-4 w-4" />
+                    {addingAdmin ? "..." : "ایڈمن بنائیں"}
+                  </button>
+                </div>
+              </form>
+            </section>
+
+            <section className="surface-card rounded-3xl p-4 sm:p-6">
+              <h2 className="mb-3 text-base font-bold text-[#0f2419]">ایڈمنز</h2>
+              <div className="divide-y divide-[#eef3f0] text-xs">
+                {adminUsers.map((adm) => (
+                  <div
+                    key={adm.user_id}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3"
+                  >
+                    <div>
+                      <div dir="ltr" className="font-sans text-right text-sm font-semibold text-[#0f2419]">
+                        {adm.email}
+                      </div>
+                      <div className="mt-0.5 text-[#41594c]">
+                        {adm.display_label ? `${adm.display_label} • ` : ""}
+                        {adm.role === "super_admin" ? "سپر ایڈمن" : "ایڈمن"}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full border px-2.5 py-0.5 font-semibold ${
+                          adm.is_active
+                            ? "border-[#b8dcc6] bg-[#e9f5ee] text-[#0f5132]"
+                            : "border-red-200 bg-red-50 text-red-800"
+                        }`}
+                      >
+                        {adm.is_active ? "فعال" : "معطل"}
+                      </span>
+                      {!adm.is_self && (
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleAdminActive(adm)}
+                          className="min-h-[34px] rounded-xl border border-[#dde7e0] px-3 py-1 font-semibold text-[#0f2419] hover:bg-[#f6f9f7]"
+                        >
+                          {adm.is_active ? "معطل" : "فعال"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
         )}
 
         {/* AUDIT LOG TAB */}
