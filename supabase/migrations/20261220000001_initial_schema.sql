@@ -12,6 +12,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   NEW.updated_at = now();
@@ -146,6 +147,7 @@ CREATE INDEX IF NOT EXISTS idx_recitation_mission_type_status
 CREATE OR REPLACE FUNCTION public.protect_recitation_entries()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   IF TG_OP = 'DELETE' THEN
@@ -245,6 +247,7 @@ CREATE INDEX IF NOT EXISTS idx_audit_logs_entity ON public.audit_logs(entity_typ
 CREATE OR REPLACE FUNCTION public.protect_audit_logs()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
 AS $$
 BEGIN
   RAISE EXCEPTION 'Audit logs are immutable and cannot be modified or deleted.'
@@ -284,13 +287,13 @@ ALTER TABLE public.rate_limits ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "admins_select_own" ON public.administrators;
 CREATE POLICY "admins_select_own" ON public.administrators
   FOR SELECT TO authenticated
-  USING (user_id = auth.uid() AND is_active = true);
+  USING (user_id = (select auth.uid()) AND is_active = true);
 
 -- Profiles policies (strict privacy: member sees ONLY own profile)
 DROP POLICY IF EXISTS "profiles_select_own_or_admin" ON public.profiles;
 CREATE POLICY "profiles_select_own_or_admin" ON public.profiles
   FOR SELECT TO authenticated
-  USING (id = auth.uid() OR public.is_active_admin(auth.uid()));
+  USING (id = (select auth.uid()) OR public.is_active_admin((select auth.uid())));
 
 -- Missions policies (public read of mission config; admin-only write)
 DROP POLICY IF EXISTS "missions_select_public" ON public.missions;
@@ -301,42 +304,42 @@ CREATE POLICY "missions_select_public" ON public.missions
 DROP POLICY IF EXISTS "missions_insert_admin" ON public.missions;
 CREATE POLICY "missions_insert_admin" ON public.missions
   FOR INSERT TO authenticated
-  WITH CHECK (public.is_active_admin(auth.uid()));
+  WITH CHECK (public.is_active_admin((select auth.uid())));
 
 DROP POLICY IF EXISTS "missions_update_admin" ON public.missions;
 CREATE POLICY "missions_update_admin" ON public.missions
   FOR UPDATE TO authenticated
-  USING (public.is_active_admin(auth.uid()))
-  WITH CHECK (public.is_active_admin(auth.uid()));
+  USING (public.is_active_admin((select auth.uid())))
+  WITH CHECK (public.is_active_admin((select auth.uid())));
 
 -- Recitation entries policies (strict privacy: member sees ONLY own entries)
 -- Direct INSERT/UPDATE/DELETE blocked for clients; submissions go through submit_recitation RPC
 DROP POLICY IF EXISTS "recitation_select_own_or_admin" ON public.recitation_entries;
 CREATE POLICY "recitation_select_own_or_admin" ON public.recitation_entries
   FOR SELECT TO authenticated
-  USING (member_id = auth.uid() OR public.is_active_admin(auth.uid()));
+  USING (member_id = (select auth.uid()) OR public.is_active_admin((select auth.uid())));
 
 -- Correction requests policies
 DROP POLICY IF EXISTS "corrections_select_own_or_admin" ON public.correction_requests;
 CREATE POLICY "corrections_select_own_or_admin" ON public.correction_requests
   FOR SELECT TO authenticated
-  USING (member_id = auth.uid() OR public.is_active_admin(auth.uid()));
+  USING (member_id = (select auth.uid()) OR public.is_active_admin((select auth.uid())));
 
 DROP POLICY IF EXISTS "corrections_insert_own" ON public.correction_requests;
 CREATE POLICY "corrections_insert_own" ON public.correction_requests
   FOR INSERT TO authenticated
   WITH CHECK (
-    member_id = auth.uid()
+    member_id = (select auth.uid())
     AND EXISTS (
       SELECT 1 FROM public.recitation_entries e
       WHERE e.id = entry_id
-        AND e.member_id = auth.uid()
+        AND e.member_id = (select auth.uid())
         AND e.entry_type = 'submission'
         AND e.status = 'accepted'
     )
     AND EXISTS (
       SELECT 1 FROM public.profiles p
-      WHERE p.id = auth.uid()
+      WHERE p.id = (select auth.uid())
         AND p.status = 'active'
     )
   );
@@ -344,14 +347,14 @@ CREATE POLICY "corrections_insert_own" ON public.correction_requests
 DROP POLICY IF EXISTS "corrections_update_admin" ON public.correction_requests;
 CREATE POLICY "corrections_update_admin" ON public.correction_requests
   FOR UPDATE TO authenticated
-  USING (public.is_active_admin(auth.uid()))
-  WITH CHECK (public.is_active_admin(auth.uid()));
+  USING (public.is_active_admin((select auth.uid())))
+  WITH CHECK (public.is_active_admin((select auth.uid())));
 
 -- Audit logs policies (admin read-only)
 DROP POLICY IF EXISTS "audit_logs_select_admin" ON public.audit_logs;
 CREATE POLICY "audit_logs_select_admin" ON public.audit_logs
   FOR SELECT TO authenticated
-  USING (public.is_active_admin(auth.uid()));
+  USING (public.is_active_admin((select auth.uid())));
 
 -- Note: rate_limits has RLS enabled with NO policies -> strictly inaccessible to anon/authenticated
 
@@ -754,8 +757,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.admin_reverse_entry(uuid, text, uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.admin_reverse_entry(uuid, text, uuid, uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_reverse_entry(uuid, text, uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_reverse_entry(uuid, text, uuid, uuid) TO service_role;
 
 -- 10e. Admin Atomic Adjust Entry RPC (reverses original + inserts positive adjustment)
 CREATE OR REPLACE FUNCTION public.admin_adjust_entry(
@@ -865,8 +868,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.admin_adjust_entry(uuid, bigint, text, uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.admin_adjust_entry(uuid, bigint, text, uuid, uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_adjust_entry(uuid, bigint, text, uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_adjust_entry(uuid, bigint, text, uuid, uuid) TO service_role;
 
 -- 10f. Admin Member Statistics RPC
 CREATE OR REPLACE FUNCTION public.admin_get_member_stats(
@@ -918,8 +921,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.admin_get_member_stats(uuid, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.admin_get_member_stats(uuid, uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_get_member_stats(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_get_member_stats(uuid, uuid) TO service_role;
 
 -- 10g. Admin Date-wise Report RPC
 CREATE OR REPLACE FUNCTION public.admin_get_datewise_report(
@@ -966,8 +969,8 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.admin_get_datewise_report(uuid, integer, uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION public.admin_get_datewise_report(uuid, integer, uuid) TO authenticated, service_role;
+REVOKE ALL ON FUNCTION public.admin_get_datewise_report(uuid, integer, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_get_datewise_report(uuid, integer, uuid) TO service_role;
 
 -- 10h. Durable Atomic Rate Limit Function (service_role only)
 CREATE OR REPLACE FUNCTION public.check_rate_limit(
