@@ -46,8 +46,14 @@ const ZIKR_TEMPLATES: Array<{
   duroodTextAr: string;
 }> = [
   {
+    label: "درود و سلام",
+    title: "اصلاح و ارشاد",
+    description: "اجتماعی طور پر درود و سلام پڑھنے اور ایک مرکزی ہدف کی طرف آگے بڑھنے کی بابرکت کاوش۔",
+    duroodTextAr: "اللھم صل و سلم و بارک علی سیدنا محمد",
+  },
+  {
     label: "درود ابراہیمی",
-    title: "درود شریف مشن",
+    title: "اصلاح و ارشاد",
     description: "اجتماعی طور پر درود ابراہیمی پڑھنے اور ایک مرکزی ہدف کی طرف آگے بڑھنے کی بابرکت کاوش۔",
     duroodTextAr:
       "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ ۝ اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ كَمَا بَارَكْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
@@ -598,7 +604,7 @@ export function AdminDashboardClient() {
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
-                    placeholder="مثلاً: درود شریف مشن یا استغفار مشن"
+                    placeholder="مثلاً: اصلاح و ارشاد"
                     className="mt-1.5 min-h-[48px] w-full rounded-2xl border border-[#cbd7d0] px-4 py-2.5 text-base focus:border-[#0f5132] focus:outline-none sm:text-sm"
                   />
                 </div>

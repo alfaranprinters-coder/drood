@@ -10,7 +10,7 @@ export function ServiceWorkerRegistrar() {
 
     const register = () => {
       navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
+        .register("/sw.js", { scope: "/", updateViaCache: "none" })
         .catch((err) => {
           console.warn("Service worker registration skipped:", err);
         });

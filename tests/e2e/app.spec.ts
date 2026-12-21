@@ -33,7 +33,7 @@ async function installMockBackend(
   const buildAggregate = () => ({
     mission_id: MISSION_ID,
     slug: "main-mission",
-    title: "درود شریف مشن",
+    title: "اصلاح و ارشاد",
     description: "اجتماعی طور پر درود شریف پڑھنے کا پلیٹ فارم",
     durood_text_ar: state.duroodText,
     target_count: String(state.target),
@@ -157,12 +157,12 @@ test.describe("Durood Shareef Mission - Production Build E2E", () => {
     const html = page.locator("html");
     await expect(html).toHaveAttribute("lang", "ur");
     await expect(html).toHaveAttribute("dir", "rtl");
-    await expect(page.getByText("درود شریف مشن").first()).toBeVisible();
+    await expect(page.getByText("اصلاح و ارشاد").first()).toBeVisible();
 
     const manifestRes = await request.get("/manifest.webmanifest");
     expect(manifestRes.status()).toBe(200);
     const manifest = await manifestRes.json();
-    expect(manifest.name).toBe("درود شریف مشن");
+    expect(manifest.name).toBe("اصلاح و ارشاد");
     expect(manifest.dir).toBe("rtl");
 
     const swRes = await request.get("/sw.js");

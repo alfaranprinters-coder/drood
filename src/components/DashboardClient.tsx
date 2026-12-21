@@ -71,6 +71,7 @@ export function DashboardClient({
   const [isOnline, setIsOnline] = useState(true);
   const [syncState, setSyncState] = useState<SyncState>("online");
   const [isSyncing, setIsSyncing] = useState(false);
+  const [sessionExpired, setSessionExpired] = useState(false);
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [loadingInitial, setLoadingInitial] = useState(!initialSummary);
 
@@ -111,10 +112,17 @@ export function DashboardClient({
   const fetchServerDashboard = useCallback(async () => {
     try {
       const res = await fetch("/api/member/me", { cache: "no-store" });
-      if (res.status === 401 || res.status === 503) {
+      if (res.status === 401) {
+        setSessionExpired(true);
+        return null;
+      }
+      if (res.status === 503) {
         return null;
       }
       if (!res.ok) return null;
+
+      setSessionExpired(false);
+      setIsOnline(true);
 
       const data = (await res.json()) as MemberDashboardSummary & {
         entries: RecitationEntry[];
@@ -169,6 +177,13 @@ export function DashboardClient({
           force,
           ignoreBackoff,
         });
+
+        if (result.authExpired) {
+          setSessionExpired(true);
+        } else if (result.synced > 0) {
+          setSessionExpired(false);
+          setIsOnline(true);
+        }
 
         const remainingPending = await refreshLocalQueue(memberIdRef.current);
 
@@ -240,7 +255,7 @@ export function DashboardClient({
         }
 
         if (pending.length > 0) {
-          await triggerSync(false);
+          await triggerSync(false, true);
         }
       } else if (pending.length > 0 && active) {
         setSyncState("offline");
@@ -267,12 +282,12 @@ export function DashboardClient({
     };
     const onVisibility = () => {
       if (document.visibilityState === "visible" && navigator.onLine) {
-        void triggerSync(false);
+        void triggerSync(false, true);
       }
     };
     const onSwMessage = (event: MessageEvent) => {
       if (event.data?.type === "TRIGGER_SYNC" && navigator.onLine) {
-        void triggerSync(false);
+        void triggerSync(false, true);
       }
     };
 
@@ -347,8 +362,19 @@ export function DashboardClient({
 
       setIsSyncing(true);
       setSyncState("syncing");
-      const res = await runPendingSync({ memberId: summary.member.id, force: false });
+      const res = await runPendingSync({
+        memberId: summary.member.id,
+        force: false,
+        ignoreBackoff: true,
+      });
       const remaining = await refreshLocalQueue(summary.member.id);
+
+      if (res.authExpired) {
+        setSessionExpired(true);
+      } else if (res.synced > 0) {
+        setSessionExpired(false);
+        setIsOnline(true);
+      }
 
       if (res.latestSummary) {
         setSummary((prev) =>
@@ -510,6 +536,27 @@ export function DashboardClient({
           )}
         </div>
 
+        {sessionExpired && (
+          <div
+            role="alert"
+            data-testid="session-expired-banner"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-900"
+          >
+            <div className="flex items-center gap-2">
+              <ShieldAlert className="h-4 w-4 shrink-0" />
+              <span>
+                سیشن ختم ہو چکا ہے۔ آپ کے منتظر اندراجات موبائل میں محفوظ ہیں، دوبارہ لاگ ان / شامل ہوں۔
+              </span>
+            </div>
+            <Link
+              href="/register"
+              className="inline-flex min-h-[34px] shrink-0 items-center rounded-xl bg-red-700 px-3 py-1.5 text-xs font-bold text-white transition hover:bg-red-800"
+            >
+              دوبارہ شامل ہوں
+            </Link>
+          </div>
+        )}
+
         {pendingCount > 0 && (
           <div
             data-testid="unsynced-warning-banner"
@@ -639,6 +686,11 @@ export function DashboardClient({
                     <div className="text-xs text-[#6b7d72]">
                       {formatDateTime(item.clientSubmittedAt)}
                     </div>
+                    {item.lastError && (
+                      <div className="mt-1 text-[11px] font-medium text-red-700">
+                        {item.lastError}
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <span

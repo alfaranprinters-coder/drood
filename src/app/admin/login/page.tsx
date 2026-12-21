@@ -1,7 +1,7 @@
 import { AdminLoginClient } from "@/components/AdminLoginClient";
 
 export const metadata = {
-  title: "منتظم لاگ ان — درود شریف مشن",
+  title: "منتظم لاگ ان — اصلاح و ارشاد",
 };
 
 export default function AdminLoginPage() {

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "درود شریف مشن",
-    short_name: "درود مشن",
+    name: "اصلاح و ارشاد",
+    short_name: "اصلاح و ارشاد",
     description:
       "اجتماعی درود شریف گنتی اور محفوظ آف لائن ہم آہنگی کا بااعتماد پلیٹ فارم",
     start_url: "/dashboard",

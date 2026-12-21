@@ -25,15 +25,15 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "درود شریف مشن",
+  title: "اصلاح و ارشاد",
   description:
     "اجتماعی طور پر درود شریف پڑھنے اور محفوظ آف لائن ہم آہنگی کا بااعتماد پلیٹ فارم۔",
-  applicationName: "درود شریف مشن",
+  applicationName: "اصلاح و ارشاد",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
-    title: "درود شریف مشن",
+    title: "اصلاح و ارشاد",
   },
   icons: {
     icon: [

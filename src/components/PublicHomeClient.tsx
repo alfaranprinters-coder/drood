@@ -73,7 +73,7 @@ export function PublicHomeClient({
     };
   }, [initialAggregate, supabaseConfigured]);
 
-  const title = aggregate?.title || "درود شریف مشن";
+  const title = aggregate?.title || "اصلاح و ارشاد";
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f6f9f7]">

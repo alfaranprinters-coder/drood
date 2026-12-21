@@ -1,4 +1,4 @@
-// Durood Shareef Mission (درود شریف مشن) - Production Service Worker
+// اصلاح و ارشاد - Production Service Worker
 // Strategy:
 //  - Precaches core offline app shell & offline fallback page.
 //  - Network-first for HTML navigations (falls back to cached shell or /offline).
@@ -6,8 +6,8 @@
 //  - NEVER caches /api/* responses (protects privacy, auth sessions, & live totals).
 //  - Triggers Background Sync notification to clients when supported.
 
-const CACHE_VERSION = "durood-shell-v3";
-const STATIC_CACHE = "durood-static-v3";
+const CACHE_VERSION = "durood-shell-v4";
+const STATIC_CACHE = "durood-static-v4";
 
 const PRECACHE_URLS = [
   "/",

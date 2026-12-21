@@ -1,7 +1,7 @@
 import { RegisterClient } from "@/components/RegisterClient";
 
 export const metadata = {
-  title: "شمولیت — درود شریف مشن",
+  title: "شمولیت — اصلاح و ارشاد",
 };
 
 export default function RegisterPage() {

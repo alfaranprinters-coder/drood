@@ -175,4 +175,64 @@ describe("Offline-First Queue & Synchronization Engine", () => {
     expect(d3).toBeGreaterThanOrEqual(16000);
     expect(d9).toBeLessThanOrEqual(60000);
   });
+
+  it("aborts a stalled mobile request on timeout and keeps entry queued", async () => {
+    await enqueueLocalSubmission({
+      memberId: MEMBER_ID,
+      missionId: MISSION_ID,
+      quantity: 33,
+    });
+
+    const stalledFetch: typeof fetch = (_input, init) =>
+      new Promise<Response>((_resolve, reject) => {
+        init?.signal?.addEventListener("abort", () => {
+          const err = new Error("Aborted");
+          err.name = "AbortError";
+          reject(err);
+        });
+      });
+
+    const result = await runPendingSync({
+      memberId: MEMBER_ID,
+      force: true,
+      timeoutMs: 30,
+      fetcher: stalledFetch,
+    });
+
+    expect(result.synced).toBe(0);
+    expect(result.failed).toBe(1);
+    const pending = await getPendingSubmissions(MEMBER_ID);
+    expect(pending).toHaveLength(1);
+    expect(pending[0].syncStatus).toBe("failed");
+    expect(pending[0].permanentFailure).toBe(false);
+    expect(pending[0].lastError).toContain("تاخیر");
+  });
+
+  it("sets authExpired on 401 without discarding pending entries", async () => {
+    await enqueueLocalSubmission({
+      memberId: MEMBER_ID,
+      missionId: MISSION_ID,
+      quantity: 99,
+    });
+
+    const unauthorizedFetch: typeof fetch = async () =>
+      new Response(JSON.stringify({ error: "" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+
+    const result = await runPendingSync({
+      memberId: MEMBER_ID,
+      force: true,
+      fetcher: unauthorizedFetch,
+    });
+
+    expect(result.authExpired).toBe(true);
+    expect(result.synced).toBe(0);
+    expect(result.failed).toBe(1);
+    const pending = await getPendingSubmissions(MEMBER_ID);
+    expect(pending).toHaveLength(1);
+    expect(pending[0].permanentFailure).toBe(false);
+    expect(pending[0].lastError).toContain("سیشن ختم");
+  });
 });

@@ -16,6 +16,7 @@ export interface SyncRunResult {
   synced: number;
   failed: number;
   skippedOffline: boolean;
+  authExpired?: boolean;
   latestSummary?: {
     aggregate: MissionAggregate;
     personalTotal: string;
@@ -32,6 +33,7 @@ export interface EnqueueOptions {
 
 const BASE_BACKOFF_MS = 2_000;
 const MAX_BACKOFF_MS = 60_000;
+const DEFAULT_SYNC_TIMEOUT_MS = 20_000;
 
 export function computeBackoffDelayMs(retryCount: number): number {
   const exp = Math.min(Math.max(retryCount, 0), 6);
@@ -214,6 +216,7 @@ export async function runPendingSync(options?: {
   memberId?: string;
   force?: boolean;
   ignoreBackoff?: boolean;
+  timeoutMs?: number;
   fetcher?: typeof fetch;
 }): Promise<SyncRunResult> {
   const isOnline = typeof navigator === "undefined" ? true : navigator.onLine;
@@ -247,7 +250,9 @@ export async function runPendingSync(options?: {
     let attempted = 0;
     let synced = 0;
     let failed = 0;
+    let authExpired = false;
     let latestSummary: SyncRunResult["latestSummary"] | undefined;
+    const timeoutMs = options?.timeoutMs ?? DEFAULT_SYNC_TIMEOUT_MS;
 
     for (const item of eligible) {
       // Stop early if connectivity drops mid-queue
@@ -262,11 +267,20 @@ export async function runPendingSync(options?: {
         updatedAt: Date.now(),
       });
 
+      const controller =
+        typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timeoutId =
+        controller && timeoutMs > 0
+          ? setTimeout(() => controller.abort(), timeoutMs)
+          : null;
+
       try {
         const response = await fetchFn("/api/recitations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           credentials: "same-origin",
+          cache: "no-store",
+          signal: controller?.signal,
           body: JSON.stringify({
             clientSubmissionId: item.clientSubmissionId,
             missionId: item.missionId,
@@ -325,7 +339,7 @@ export async function runPendingSync(options?: {
         const errMessage =
           payload?.error ||
           (response.status === 401
-            ? "سیشن ختم ہو چکا ہے، براہ کرم اپنا ریکوری کوڈ استعمال کریں۔"
+            ? "سیشن ختم ہو چکا ہے، براہ کرم دوبارہ شامل ہوں۔"
             : `سرور کی خرابی (کوڈ ${response.status})`);
 
         const nextRetryCount = item.retryCount + 1;
@@ -340,16 +354,20 @@ export async function runPendingSync(options?: {
 
         failed += 1;
 
-        // If auth session expired, stop hammering the server until user recovers/signs in
+        // If auth session expired, stop hammering the server until user re-authenticates
         if (response.status === 401) {
+          authExpired = true;
           break;
         }
       } catch (networkErr) {
+        const isAbort =
+          networkErr instanceof Error && networkErr.name === "AbortError";
         const nextRetryCount = item.retryCount + 1;
-        const message =
-          networkErr instanceof Error && networkErr.message
-            ? "انٹرنیٹ منقطع ہے۔ بحالی پر خودکار ہم آہنگی ہوگی۔"
-            : "ہم آہنگی ناکام ہو گئی۔";
+        const message = isAbort
+          ? "سرور سے جواب آنے میں تاخیر ہوئی۔ براہ کرم دوبارہ کوشش کریں۔"
+          : networkErr instanceof Error && networkErr.message
+          ? "انٹرنیٹ منقطع ہے۔ بحالی پر خودکار ہم آہنگی ہوگی۔"
+          : "ہم آہنگی ناکام ہو گئی۔";
 
         await db.pendingSubmissions.update(item.clientSubmissionId, {
           syncStatus: "failed",
@@ -362,10 +380,14 @@ export async function runPendingSync(options?: {
 
         failed += 1;
         break; // Avoid burning retries on remaining items while network is down
+      } finally {
+        if (timeoutId !== null) {
+          clearTimeout(timeoutId);
+        }
       }
     }
 
-    return { attempted, synced, failed, skippedOffline: false, latestSummary };
+    return { attempted, synced, failed, skippedOffline: false, authExpired, latestSummary };
   };
 
   // Cross-tab Web Locks API when available so two open tabs don't race the same queue

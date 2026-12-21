@@ -6,7 +6,7 @@ import { DashboardClient } from "@/components/DashboardClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "میرا ڈیش بورڈ — درود شریف مشن",
+  title: "میرا ڈیش بورڈ — اصلاح و ارشاد",
 };
 
 export default async function DashboardPage() {

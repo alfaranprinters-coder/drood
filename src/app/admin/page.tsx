@@ -3,7 +3,7 @@ import { AdminDashboardClient } from "@/components/AdminDashboardClient";
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "منتظم پینل — درود شریف مشن",
+  title: "منتظم پینل — اصلاح و ارشاد",
 };
 
 export default function AdminPage() {
