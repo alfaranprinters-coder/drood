@@ -12,7 +12,9 @@ import { AppLogo } from "@/components/AppLogo";
 import { BrandWordmark } from "@/components/BrandWordmark";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
+import { PrayerTimesCard } from "@/components/PrayerTimesCard";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
+import { TopAutoDate } from "@/components/TopAutoDate";
 import {
   cachePublicAggregate,
   getCachedPublicAggregate,
@@ -147,9 +149,7 @@ export function PublicHomeClient({
                   priority
                   className="ring-2 ring-[#d4b16a]/70 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
                 />
-                <div className="text-[11px] font-semibold text-[#e9d29b]">
-                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-                </div>
+                <TopAutoDate variant="gold" />
                 <BrandWordmark variant="gold" height={54} priority />
                 <p className="max-w-md text-xs text-[#cde6d8] sm:text-sm">
                   درود شریف، آج کی آیت، حدیث اور روحانی بات
@@ -163,6 +163,9 @@ export function PublicHomeClient({
               onSelect={(sec) => setActiveHub(sec)}
               neutralMode
             />
+
+            {/* Location-Aware Prayer Times */}
+            <PrayerTimesCard />
           </div>
         ) : (
           <div className="space-y-4">

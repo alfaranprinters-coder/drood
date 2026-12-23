@@ -30,7 +30,6 @@ import {
   dismissPermanentFailedSubmission,
   enqueueLocalSubmission,
   getCachedMemberSummary,
-  getLastSyncTime,
   getPendingSubmissions,
   getSyncedHistory,
   replaceSyncedHistory,
@@ -42,8 +41,10 @@ import { AppLogo } from "@/components/AppLogo";
 import { BrandWordmark } from "@/components/BrandWordmark";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
+import { PrayerTimesCard } from "@/components/PrayerTimesCard";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
+import { TopAutoDate } from "@/components/TopAutoDate";
 
 interface DashboardClientProps {
   initialSummary: MemberDashboardSummary | null;
@@ -77,7 +78,6 @@ export function DashboardClient({
   const [syncState, setSyncState] = useState<SyncState>("online");
   const [isSyncing, setIsSyncing] = useState(false);
   const [sessionExpired, setSessionExpired] = useState(false);
-  const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [loadingInitial, setLoadingInitial] = useState(!initialSummary);
 
   const [quantityInput, setQuantityInput] = useState("");
@@ -108,8 +108,6 @@ export function DashboardClient({
         const history = await getSyncedHistory(id);
         setSyncedEntries(history);
       }
-      const last = await getLastSyncTime();
-      if (last) setLastSyncAt(last);
       return pending;
     } catch {
       return [];
@@ -546,9 +544,7 @@ export function DashboardClient({
                   priority
                   className="ring-2 ring-[#d4b16a]/70 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
                 />
-                <div className="text-[11px] font-semibold text-[#e9d29b]">
-                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
-                </div>
+                <TopAutoDate variant="gold" />
                 <BrandWordmark variant="gold" height={50} priority />
                 <p className="text-xs font-semibold text-[#e9d29b]">
                   خوش آمدید، {summary.member.display_name}
@@ -562,6 +558,9 @@ export function DashboardClient({
               onSelect={(sec) => setActiveHub(sec)}
               neutralMode
             />
+
+            {/* Location-Aware Prayer Times */}
+            <PrayerTimesCard />
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2">
@@ -580,7 +579,7 @@ export function DashboardClient({
           <QuickHubNav active={activeHub} onSelect={setActiveHub} />
         )}
 
-        {/* Compact Status Strip */}
+        {/* Compact Status Strip (no bottom date) */}
         <div className="surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 sm:px-4">
           <SyncStatusBadge
             isOnline={isOnline}
@@ -589,11 +588,6 @@ export function DashboardClient({
             isSyncing={isSyncing}
             onSyncNow={() => void triggerSync(true)}
           />
-          {lastSyncAt && (
-            <span className="text-[11px] text-[#6b7d72]">
-              {formatDateTime(lastSyncAt)}
-            </span>
-          )}
         </div>
 
         {sessionExpired && (

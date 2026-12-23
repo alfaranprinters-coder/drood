@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   BookOpen,
-  Calendar,
   Check,
   Copy,
   Pin,
@@ -16,10 +15,7 @@ import type {
   DailyReflectionsPayload,
   ReflectionCategory,
 } from "@/lib/types";
-import {
-  formatUrduDisplayDate,
-  REFLECTION_CATEGORY_META,
-} from "@/lib/dailyReflectionsShared";
+import { REFLECTION_CATEGORY_META } from "@/lib/dailyReflectionsShared";
 
 const CACHE_KEY = "daily_reflections_cache_v1";
 
@@ -219,10 +215,6 @@ export function DailyReflectionsSection({
               <h2 className="text-sm font-bold text-[#0f2419] sm:text-base">
                 روزانہ کی رہنمائی
               </h2>
-              <div className="flex items-center gap-1 text-[11px] text-[#556d60]">
-                <Calendar className="h-3 w-3" />
-                <span>{formatUrduDisplayDate(activeItem.publish_date)}</span>
-              </div>
             </div>
           </div>
 
