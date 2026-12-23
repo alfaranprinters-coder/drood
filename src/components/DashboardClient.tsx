@@ -38,6 +38,7 @@ import {
 import { formatCount, formatDateTime } from "@/lib/ledger";
 import { parseQuantityInput } from "@/lib/validation";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
+import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
 
 interface DashboardClientProps {
@@ -656,6 +657,12 @@ export function DashboardClient({
             </div>
           </section>
         </div>
+
+        {/* Daily Spiritual Guidance (isolated from Durood ledger) */}
+        <DailyReflectionsSection
+          initialItems={[]}
+          supabaseConfigured={supabaseConfigured}
+        />
 
         {/* Pending Queue */}
         {pendingEntries.length > 0 && (

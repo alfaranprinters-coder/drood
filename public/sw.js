@@ -6,8 +6,8 @@
 //  - NEVER caches /api/* responses (protects privacy, auth sessions, & live totals).
 //  - Triggers Background Sync notification to clients when supported.
 
-const CACHE_VERSION = "durood-shell-v5";
-const STATIC_CACHE = "durood-static-v5";
+const CACHE_VERSION = "durood-shell-v6";
+const STATIC_CACHE = "durood-static-v6";
 
 const PRECACHE_URLS = [
   "/",

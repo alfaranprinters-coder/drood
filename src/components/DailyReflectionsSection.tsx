@@ -121,8 +121,23 @@ export function DailyReflectionsSection({
     };
 
     void load();
+
+    const handleRefresh = () => {
+      if (document.visibilityState === "visible") {
+        void load();
+      }
+    };
+    const handleOnline = () => {
+      void load();
+    };
+
+    document.addEventListener("visibilitychange", handleRefresh);
+    window.addEventListener("online", handleOnline);
+
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", handleRefresh);
+      window.removeEventListener("online", handleOnline);
     };
   }, [initialItems, supabaseConfigured]);
 
