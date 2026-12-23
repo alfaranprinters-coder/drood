@@ -29,6 +29,46 @@ const STATUS_LABELS: Record<
   },
 };
 
+function CornerRosette({ className }: { className: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 36 36"
+      className={`pointer-events-none absolute h-7 w-7 text-[#b8944f] sm:h-9 sm:w-9 ${className}`}
+      fill="none"
+    >
+      {/* Outer Arabic L-frame with stepped notch */}
+      <path
+        d="M34 2H12L10 6H6L2 10V34"
+        stroke="#0f5132"
+        strokeOpacity="0.45"
+        strokeWidth="1.25"
+      />
+      <path
+        d="M30 6H14L12 9H9L6 12V30"
+        stroke="currentColor"
+        strokeWidth="1"
+        strokeOpacity="0.8"
+      />
+      {/* 8-point Islamic star rosette */}
+      <g transform="translate(13 13)" fill="currentColor">
+        <rect x="-4" y="-4" width="8" height="8" rx="0.5" fillOpacity="0.85" />
+        <rect
+          x="-4"
+          y="-4"
+          width="8"
+          height="8"
+          rx="0.5"
+          transform="rotate(45)"
+          fillOpacity="0.85"
+        />
+        <circle cx="0" cy="0" r="2.1" fill="#0f5132" />
+        <circle cx="0" cy="0" r="0.9" fill="#f3dca8" />
+      </g>
+    </svg>
+  );
+}
+
 export function CollectiveProgressCard({
   aggregate,
   showDuroodText = true,
@@ -40,95 +80,89 @@ export function CollectiveProgressCard({
   return (
     <section className="space-y-4 sm:space-y-5">
       {showDuroodText && (
-        <div className="relative overflow-hidden rounded-3xl border border-[#c6ded0] bg-gradient-to-b from-[#fefefd] via-[#f7fbf8] to-[#edf6f0] p-2.5 shadow-[0_2px_8px_rgba(15,36,25,0.04),0_14px_34px_-18px_rgba(15,81,50,0.22)] sm:p-3.5">
-          {/* Top emerald & gold accent bar */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#0f5132] via-[#b8944f] to-[#0f5132]"
-          />
+        <div className="relative overflow-hidden rounded-[2rem] border-2 border-[#b8944f]/65 bg-gradient-to-b from-[#0c3f27] via-[#0f5132] to-[#09321f] p-2 shadow-[0_18px_40px_-20px_rgba(11,59,36,0.7)] sm:p-3">
+          {/* Outer royal gold filigree border inside emerald band */}
+          <div className="relative rounded-[1.5rem] border border-[#e5c984]/60 bg-gradient-to-b from-[#fffdf8] via-[#f9f4e7] to-[#f4ecda] p-1.5 sm:p-2">
+            {/* Inner double manuscript border */}
+            <div className="relative overflow-hidden rounded-[1.2rem] border border-[#0f5132]/35 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.92)_0%,rgba(247,241,226,0.78)_68%,rgba(232,220,190,0.42)_100%)] px-4 py-8 text-center sm:px-9 sm:py-11">
+              {/* Four geometric Islamic corner rosettes */}
+              <CornerRosette className="top-1.5 right-1.5" />
+              <CornerRosette className="top-1.5 left-1.5 -scale-x-100" />
+              <CornerRosette className="bottom-1.5 right-1.5 -scale-y-100" />
+              <CornerRosette className="bottom-1.5 left-1.5 -scale-x-100 -scale-y-100" />
 
-          {/* Inner ornamental manuscript frame */}
-          <div className="relative overflow-hidden rounded-[1.25rem] border border-[#b8944f]/35 bg-white/60 px-4 py-6 text-center backdrop-blur-[2px] sm:px-8 sm:py-9">
-            {/* Subtle radial halo behind the blessed text */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(184,148,79,0.09)_0%,rgba(25,135,84,0.03)_45%,transparent_75%)]"
-            />
+              {/* Subtle decorative vertical side rails */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-14 right-3 w-px bg-gradient-to-b from-transparent via-[#b8944f]/55 to-transparent sm:right-4"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-14 left-3 w-px bg-gradient-to-b from-transparent via-[#b8944f]/55 to-transparent sm:left-4"
+              />
 
-            {/* Corner geometric accents */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-2.5 right-2.5 h-5 w-5 text-[#b8944f]/55"
-              fill="none"
-            >
-              <path d="M22 2H10M22 2V14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <circle cx="18" cy="6" r="1.5" fill="currentColor" />
-            </svg>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute top-2.5 left-2.5 h-5 w-5 text-[#b8944f]/55"
-              fill="none"
-            >
-              <path d="M2 2H14M2 2V14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <circle cx="6" cy="6" r="1.5" fill="currentColor" />
-            </svg>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute bottom-2.5 right-2.5 h-5 w-5 text-[#b8944f]/55"
-              fill="none"
-            >
-              <path d="M22 22H10M22 22V10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <circle cx="18" cy="18" r="1.5" fill="currentColor" />
-            </svg>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="pointer-events-none absolute bottom-2.5 left-2.5 h-5 w-5 text-[#b8944f]/55"
-              fill="none"
-            >
-              <path d="M2 22H14M2 22V10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-              <circle cx="6" cy="18" r="1.5" fill="currentColor" />
-            </svg>
+              {/* Top Arabic Shamsa / Taj crest with status */}
+              <div className="relative mb-5 flex items-center justify-center">
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#b8944f]/65 bg-white/90 px-4 py-1 shadow-[0_2px_8px_rgba(15,81,50,0.08)]">
+                  <span className="h-1.5 w-1.5 rotate-45 bg-[#b8944f]" />
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-bold ${
+                      aggregate.status === "paused"
+                        ? "text-amber-800"
+                        : "text-[#0f5132]"
+                    }`}
+                  >
+                    <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
+                    {statusMeta.text}
+                  </span>
+                  <span className="h-1.5 w-1.5 rotate-45 bg-[#b8944f]" />
+                </div>
+              </div>
 
-            {/* Status badge */}
-            <div className="relative mb-4 flex justify-center">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-semibold shadow-2xs ${statusMeta.cls}`}
+              {/* Top illuminated divider */}
+              <div
+                aria-hidden="true"
+                className="relative mx-auto mb-5 flex max-w-sm items-center justify-center gap-3"
               >
-                <span className={`h-1.5 w-1.5 rounded-full ${statusMeta.dot}`} />
-                {statusMeta.text}
-              </span>
-            </div>
+                <span className="h-px flex-1 bg-gradient-to-l from-[#b8944f] via-[#0f5132]/40 to-transparent" />
+                <svg
+                  viewBox="0 0 40 16"
+                  className="h-4 w-10 text-[#b8944f]"
+                  fill="none"
+                >
+                  <path
+                    d="M2 8C8 8 11 2 20 2C29 2 32 8 38 8C32 8 29 14 20 14C11 14 8 8 2 8Z"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    fill="#fbf6ea"
+                  />
+                  <circle cx="20" cy="8" r="2.6" fill="#0f5132" />
+                  <circle cx="20" cy="8" r="1.1" fill="#e5c984" />
+                </svg>
+                <span className="h-px flex-1 bg-gradient-to-r from-[#b8944f] via-[#0f5132]/40 to-transparent" />
+              </div>
 
-            {/* Top ornamental divider */}
-            <div aria-hidden="true" className="relative mx-auto mb-4 flex max-w-xs items-center justify-center gap-3">
-              <span className="h-px flex-1 bg-gradient-to-l from-[#b8944f]/60 to-transparent" />
-              <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#b8944f]" fill="currentColor">
-                <path d="M12 2L14.5 7.5L20 6L16.5 11L22 12L16.5 13L20 18L14.5 16.5L12 22L9.5 16.5L4 18L7.5 13L2 12L7.5 11L4 6L9.5 7.5L12 2Z" />
-              </svg>
-              <span className="h-px flex-1 bg-gradient-to-r from-[#b8944f]/60 to-transparent" />
-            </div>
+              {/* Blessed Durood Sharif Arabic Calligraphy */}
+              <p
+                lang="ar"
+                dir="rtl"
+                data-testid="durood-text-display"
+                className="font-arabic relative mx-auto max-w-3xl text-balance text-[1.85rem] font-bold leading-[2.35] tracking-normal text-[#09321f] drop-shadow-[0_1px_0_rgba(255,255,255,0.95)] sm:text-[2.45rem] sm:leading-[2.35] md:text-[2.75rem]"
+              >
+                {aggregate.durood_text_ar}
+              </p>
 
-            {/* Blessed Durood text */}
-            <p
-              lang="ar"
-              dir="rtl"
-              data-testid="durood-text-display"
-              className="font-arabic relative mx-auto max-w-3xl text-balance text-[1.65rem] font-bold leading-[2.25] tracking-normal text-[#0b2e1e] drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] sm:text-[2.25rem] sm:leading-[2.3] md:text-[2.5rem]"
-            >
-              {aggregate.durood_text_ar}
-            </p>
-
-            {/* Bottom ornamental divider */}
-            <div aria-hidden="true" className="relative mx-auto mt-5 flex max-w-xs items-center justify-center gap-3">
-              <span className="h-px flex-1 bg-gradient-to-l from-[#0f5132]/35 to-transparent" />
-              <span className="h-1.5 w-1.5 rotate-45 rounded-[1px] bg-[#b8944f]" />
-              <span className="h-2 w-2 rotate-45 rounded-[1px] border border-[#0f5132]/50 bg-[#e9f5ee]" />
-              <span className="h-1.5 w-1.5 rotate-45 rounded-[1px] bg-[#b8944f]" />
-              <span className="h-px flex-1 bg-gradient-to-r from-[#0f5132]/35 to-transparent" />
+              {/* Bottom illuminated divider */}
+              <div
+                aria-hidden="true"
+                className="relative mx-auto mt-6 flex max-w-sm items-center justify-center gap-2.5"
+              >
+                <span className="h-px flex-1 bg-gradient-to-l from-[#b8944f] via-[#0f5132]/40 to-transparent" />
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#b8944f]" />
+                <span className="h-2.5 w-2.5 rotate-45 border border-[#b8944f] bg-[#0f5132]" />
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#b8944f]" />
+                <span className="h-px flex-1 bg-gradient-to-r from-[#b8944f] via-[#0f5132]/40 to-transparent" />
+              </div>
             </div>
           </div>
         </div>
@@ -139,7 +173,7 @@ export function CollectiveProgressCard({
           <h2 className="text-sm font-bold text-[#0f2419] sm:text-base">پیش رفت</h2>
           <span
             data-testid="progress-percentage"
-            className="font-sans rounded-full bg-[#e9f5ee] px-3 py-0.5 text-sm font-bold text-[#0f5132] tabular-nums"
+            className="font-sans rounded-full border border-[#b8dcc6] bg-[#e9f5ee] px-3 py-0.5 text-sm font-bold text-[#0f5132] tabular-nums"
           >
             {Number(aggregate.actual_progress_percent).toFixed(2)}%
           </span>
@@ -153,7 +187,7 @@ export function CollectiveProgressCard({
           className="h-3.5 w-full overflow-hidden rounded-full bg-[#e6f1eb]"
         >
           <div
-            className="h-full rounded-full bg-gradient-to-l from-[#0f5132] to-[#198754] transition-[width] duration-500"
+            className="h-full rounded-full bg-gradient-to-l from-[#0b3d26] via-[#198754] to-[#b8944f] transition-[width] duration-500"
             style={{ width: `${pct}%` }}
           />
         </div>

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   Clock,
   LogOut,
@@ -38,6 +39,7 @@ import {
 import { formatCount, formatDateTime } from "@/lib/ledger";
 import { parseQuantityInput } from "@/lib/validation";
 import { AppLogo } from "@/components/AppLogo";
+import { BrandWordmark } from "@/components/BrandWordmark";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
@@ -80,7 +82,8 @@ export function DashboardClient({
 
   const [quantityInput, setQuantityInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
-  const [activeHub, setActiveHub] = useState<HubSection>("durood");
+  // null = clean minimal opening screen (brand + 4 main buttons)
+  const [activeHub, setActiveHub] = useState<HubSection | null>(null);
   const [feedback, setFeedback] = useState<{
     kind: "success" | "local" | "error";
     text: string;
@@ -494,19 +497,21 @@ export function DashboardClient({
   return (
     <div className="pb-safe min-h-screen bg-[#f4f8f5]">
       <header className="sticky top-0 z-20 border-b border-[#d5e3db] bg-white/95 shadow-[0_1px_12px_-6px_rgba(15,81,50,0.18)] backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <Link href="/" className="shrink-0">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveHub(null)}
+              className="flex min-w-0 items-center gap-2 text-right"
+            >
               <AppLogo size={42} priority />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate text-base font-bold text-[#0b2e1e] sm:text-lg">
-                {aggregate.title}
-              </h1>
-              <p className="truncate text-xs font-semibold text-[#7c5d1e]">
-                {summary.member.display_name}
-              </p>
-            </div>
+              <div className="min-w-0">
+                <BrandWordmark variant="emerald" height={32} priority />
+                <p className="truncate text-[11px] font-semibold text-[#7c5d1e]">
+                  {summary.member.display_name}
+                </p>
+              </div>
+            </button>
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
@@ -523,8 +528,57 @@ export function DashboardClient({
       </header>
 
       <main className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
-        {/* 4 Prominent Quick Hub Buttons */}
-        <QuickHubNav active={activeHub} onSelect={setActiveHub} />
+        {activeHub === null ? (
+          <div className="space-y-5 sm:space-y-6">
+            {/* Clean Royal Brand Centerpiece */}
+            <section className="relative overflow-hidden rounded-[2rem] border-2 border-[#b8944f]/50 bg-gradient-to-br from-[#0b3e26] via-[#0f5132] to-[#082d1c] px-5 py-7 text-center text-white shadow-[0_18px_40px_-20px_rgba(11,59,36,0.75)] sm:px-8 sm:py-9">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-16 -left-16 h-44 w-44 rounded-full bg-[#d4b16a]/15 blur-3xl"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#b8944f] via-[#f0d89d] to-[#b8944f]"
+              />
+              <div className="relative flex flex-col items-center justify-center gap-3">
+                <AppLogo
+                  size={78}
+                  priority
+                  className="ring-2 ring-[#d4b16a]/70 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+                />
+                <div className="text-[11px] font-semibold text-[#e9d29b]">
+                  بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+                </div>
+                <BrandWordmark variant="gold" height={50} priority />
+                <p className="text-xs font-semibold text-[#e9d29b]">
+                  خوش آمدید، {summary.member.display_name}
+                </p>
+              </div>
+            </section>
+
+            {/* 4 Prominent Essential Buttons */}
+            <QuickHubNav
+              active="durood"
+              onSelect={(sec) => setActiveHub(sec)}
+              neutralMode
+            />
+          </div>
+        ) : (
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveHub(null)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#c9ddd1] bg-white px-3.5 py-1.5 text-xs font-bold text-[#0f5132] shadow-2xs transition hover:bg-[#e9f5ee] active:scale-[0.98]"
+            >
+              <ArrowRight className="h-3.5 w-3.5" />
+              مرکزی صفحہ
+            </button>
+          </div>
+        )}
+
+        {activeHub !== null && (
+          <QuickHubNav active={activeHub} onSelect={setActiveHub} />
+        )}
 
         {/* Compact Status Strip */}
         <div className="surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 sm:px-4">
@@ -580,7 +634,7 @@ export function DashboardClient({
           </div>
         )}
 
-        {activeHub !== "durood" ? (
+        {activeHub === null ? null : activeHub !== "durood" ? (
           <DailyReflectionsSection
             initialItems={[]}
             supabaseConfigured={supabaseConfigured}

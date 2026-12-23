@@ -7,6 +7,7 @@ export type HubSection = "durood" | "ayah" | "hadith" | "quote";
 interface QuickHubNavProps {
   active: HubSection;
   onSelect: (section: HubSection) => void;
+  neutralMode?: boolean;
 }
 
 const HUB_ITEMS: Array<{
@@ -55,25 +56,31 @@ const HUB_ITEMS: Array<{
   },
 ];
 
-export function QuickHubNav({ active, onSelect }: QuickHubNavProps) {
+export function QuickHubNav({
+  active,
+  onSelect,
+  neutralMode = false,
+}: QuickHubNavProps) {
   return (
     <nav
       aria-label="مرکزی حصے"
-      className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5"
     >
       {HUB_ITEMS.map((item) => {
         const Icon = item.icon;
-        const isActive = active === item.id;
+        const isActive = !neutralMode && active === item.id;
         return (
           <button
             key={item.id}
             type="button"
             onClick={() => onSelect(item.id)}
             aria-pressed={isActive}
-            className={`group relative flex min-h-[70px] items-center gap-2.5 overflow-hidden rounded-2xl border px-3 py-2.5 text-right transition duration-200 active:scale-[0.98] sm:min-h-[76px] sm:px-3.5 ${
+            className={`group relative flex min-h-[78px] items-center gap-2.5 overflow-hidden rounded-2xl border px-3.5 py-3 text-right transition duration-200 active:scale-[0.98] sm:min-h-[84px] sm:px-4 ${
               isActive
                 ? item.activeClass
-                : "border-[#d8e5dd] bg-white text-[#0f2419] shadow-[0_1px_3px_rgba(15,36,25,0.04)] hover:border-[#b8944f]/60 hover:bg-[#fcfdfc]"
+                : neutralMode
+                  ? "border-[#c9ddd1] bg-white text-[#0b2e1e] shadow-[0_4px_16px_-10px_rgba(15,81,50,0.22)] hover:border-[#b8944f] hover:bg-[#fffdf8]"
+                  : "border-[#d8e5dd] bg-white text-[#0f2419] shadow-[0_1px_3px_rgba(15,36,25,0.04)] hover:border-[#b8944f]/60 hover:bg-[#fcfdfc]"
             }`}
           >
             {/* Subtle top gold line on active card */}

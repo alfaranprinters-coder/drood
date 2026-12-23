@@ -27,6 +27,7 @@ import type {
 import { formatCount, formatDateTime } from "@/lib/ledger";
 import { AdminDailyReflectionsPanel } from "@/components/AdminDailyReflectionsPanel";
 import { AppLogo } from "@/components/AppLogo";
+import { BrandWordmark } from "@/components/BrandWordmark";
 
 type AdminTab =
   | "overview"
@@ -402,13 +403,9 @@ export function AdminDashboardClient() {
     <div className="min-h-screen bg-[#f6f9f7]">
       <header className="border-b border-[#dfe8e2] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <AppLogo size={42} priority />
-            <div>
-              <h1 className="text-lg font-bold text-[#0f2419]">
-                {overview.aggregate.title}
-              </h1>
-            </div>
+            <BrandWordmark variant="emerald" height={32} priority />
           </div>
 
           <div className="flex items-center gap-2">
