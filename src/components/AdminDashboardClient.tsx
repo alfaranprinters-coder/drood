@@ -27,6 +27,7 @@ import type {
 import { formatCount, formatDateTime } from "@/lib/ledger";
 import { AdminDailyReflectionsPanel } from "@/components/AdminDailyReflectionsPanel";
 import { AdminTodayReportPanel } from "@/components/AdminTodayReportPanel";
+import { AdminChangePasswordCard } from "@/components/AdminChangePasswordCard";
 import { AppLogo } from "@/components/AppLogo";
 import { BrandWordmark } from "@/components/BrandWordmark";
 
@@ -895,6 +896,7 @@ export function AdminDashboardClient() {
         {/* ADMINS TAB (super_admin only) */}
         {activeTab === "admins" && overview.admin?.role === "super_admin" && (
           <div className="space-y-4">
+            <AdminChangePasswordCard onNotify={handlePanelNotify} />
             <section className="surface-card rounded-3xl p-4 sm:p-6">
               <h2 className="mb-4 text-base font-bold text-[#0f2419]">نیا ایڈمن</h2>
               <form onSubmit={handleAddAdmin} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
