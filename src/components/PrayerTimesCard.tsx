@@ -5,18 +5,19 @@ import { Clock, LocateFixed, MapPin, RefreshCw } from "lucide-react";
 
 type PrayerKey = "Fajr" | "Sunrise" | "Dhuhr" | "Asr" | "Maghrib" | "Isha";
 type JuristicSchool = 1 | 0; // 1 = Hanafi, 0 = Shafi'i / Standard
+type LocationSource = "gps" | "ip" | "timezone";
 
 interface StoredPrayerData {
   dateKey: string;
   cityLabel: string;
   timings: Record<PrayerKey, string>;
   school: JuristicSchool;
-  source: "gps" | "timezone";
-  lat?: number;
-  lon?: number;
+  source: LocationSource;
+  lat: number;
+  lon: number;
 }
 
-const STORAGE_KEY = "prayer_times_cache_v1";
+const STORAGE_KEY = "prayer_times_cache_v2";
 const SCHOOL_KEY = "prayer_juristic_school_v1";
 
 const PRAYER_META: Array<{ key: PrayerKey; label: string; isObligatory: boolean }> = [
@@ -28,24 +29,23 @@ const PRAYER_META: Array<{ key: PrayerKey; label: string; isObligatory: boolean 
   { key: "Isha", label: "عشاء", isObligatory: true },
 ];
 
-// Fallback coordinates/labels derived from the user's browser timezone
 const TIMEZONE_FALLBACKS: Record<
   string,
-  { city: string; country: string; label: string; lat: number; lon: number }
+  { label: string; lat: number; lon: number }
 > = {
-  "Asia/Karachi": { city: "Karachi", country: "Pakistan", label: "پاکستان (کراچی)", lat: 24.8607, lon: 67.0011 },
-  "Asia/Riyadh": { city: "Riyadh", country: "Saudi Arabia", label: "ریاض", lat: 24.7136, lon: 46.6753 },
-  "Asia/Dubai": { city: "Dubai", country: "UAE", label: "دبئی", lat: 25.2048, lon: 55.2708 },
-  "Asia/Kolkata": { city: "New Delhi", country: "India", label: "بھارت", lat: 28.6139, lon: 77.209 },
-  "Asia/Dhaka": { city: "Dhaka", country: "Bangladesh", label: "ڈھاکہ", lat: 23.8103, lon: 90.4125 },
-  "Asia/Kabul": { city: "Kabul", country: "Afghanistan", label: "کابل", lat: 34.5553, lon: 69.2075 },
-  "Europe/London": { city: "London", country: "United Kingdom", label: "لندن", lat: 51.5072, lon: -0.1276 },
-  "Europe/Paris": { city: "Paris", country: "France", label: "پیرس", lat: 48.8566, lon: 2.3522 },
-  "Europe/Berlin": { city: "Berlin", country: "Germany", label: "برلن", lat: 52.52, lon: 13.405 },
-  "America/New_York": { city: "New York", country: "USA", label: "نیو یارک", lat: 40.7128, lon: -74.006 },
-  "America/Chicago": { city: "Chicago", country: "USA", label: "شکاگو", lat: 41.8781, lon: -87.6298 },
-  "America/Toronto": { city: "Toronto", country: "Canada", label: "ٹورنٹو", lat: 43.6532, lon: -79.3832 },
-  "Australia/Sydney": { city: "Sydney", country: "Australia", label: "سڈنی", lat: -33.8688, lon: 151.2093 },
+  "Asia/Karachi": { label: "پاکستان", lat: 30.3753, lon: 69.3451 },
+  "Asia/Riyadh": { label: "ریاض", lat: 24.7136, lon: 46.6753 },
+  "Asia/Dubai": { label: "دبئی", lat: 25.2048, lon: 55.2708 },
+  "Asia/Kolkata": { label: "بھارت", lat: 28.6139, lon: 77.209 },
+  "Asia/Dhaka": { label: "ڈھاکہ", lat: 23.8103, lon: 90.4125 },
+  "Asia/Kabul": { label: "کابل", lat: 34.5553, lon: 69.2075 },
+  "Europe/London": { label: "لندن", lat: 51.5072, lon: -0.1276 },
+  "Europe/Paris": { label: "پیرس", lat: 48.8566, lon: 2.3522 },
+  "Europe/Berlin": { label: "برلن", lat: 52.52, lon: 13.405 },
+  "America/New_York": { label: "نیو یارک", lat: 40.7128, lon: -74.006 },
+  "America/Chicago": { label: "شکاگو", lat: 41.8781, lon: -87.6298 },
+  "America/Toronto": { label: "ٹورنٹو", lat: 43.6532, lon: -79.3832 },
+  "Australia/Sydney": { label: "سڈنی", lat: -33.8688, lon: 151.2093 },
 };
 
 function getTodayLocalKey(): string {
@@ -56,7 +56,6 @@ function getTodayLocalKey(): string {
 }
 
 function cleanTimeString(raw: string): string {
-  // AlAdhan returns "05:42 (PKT)" or "05:42"
   return (raw || "").split(" ")[0].trim();
 }
 
@@ -91,14 +90,12 @@ function getNextPrayer(
     }
   }
 
-  // After Isha -> next prayer is tomorrow's Fajr
   const [fh, fm] = cleanTimeString(timings.Fajr).split(":").map(Number);
   if (!Number.isNaN(fh) && !Number.isNaN(fm)) {
-    const minutesUntilMidnight = 24 * 60 - currentMinutes;
     return {
       key: "Fajr",
       label: "فجر",
-      minutesLeft: minutesUntilMidnight + fh * 60 + fm,
+      minutesLeft: 24 * 60 - currentMinutes + fh * 60 + fm,
     };
   }
   return null;
@@ -129,7 +126,82 @@ function readStoredSchool(): JuristicSchool {
   } catch {
     // ignore
   }
-  return 1; // Default Hanafi
+  return 1;
+}
+
+async function resolveUrduCityName(
+  lat: number,
+  lon: number,
+  fallbackLabel: string
+): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+        lat.toFixed(3)
+      )}&longitude=${encodeURIComponent(lon.toFixed(3))}&localityLanguage=ur`
+    );
+    if (res.ok) {
+      const geo = await res.json();
+      const name = geo?.city || geo?.locality || geo?.principalSubdivision;
+      if (name && String(name).trim()) return String(name).trim();
+    }
+  } catch {
+    // Fall back silently
+  }
+  return fallbackLabel;
+}
+
+/**
+ * Silent automatic location detection via HTTPS IP geolocation (no permission popup).
+ * Tries ipwho.is first, then geojs.io, both free & CORS-enabled.
+ */
+async function detectLocationByIp(): Promise<{
+  lat: number;
+  lon: number;
+  cityLabel: string;
+} | null> {
+  try {
+    const res = await fetch("https://ipwho.is/", { cache: "no-store" });
+    if (res.ok) {
+      const json = await res.json();
+      if (
+        json?.success !== false &&
+        typeof json?.latitude === "number" &&
+        typeof json?.longitude === "number"
+      ) {
+        const label =
+          [json.city, json.region].filter(Boolean)[0] ||
+          json.country ||
+          "آپ کا علاقہ";
+        return {
+          lat: json.latitude,
+          lon: json.longitude,
+          cityLabel: String(label),
+        };
+      }
+    }
+  } catch {
+    // Try secondary provider
+  }
+
+  try {
+    const res = await fetch("https://get.geojs.io/v1/ip/geo.json", {
+      cache: "no-store",
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const lat = Number(json?.latitude);
+      const lon = Number(json?.longitude);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) {
+        const label = json.city || json.region || json.country || "آپ کا علاقہ";
+        return { lat, lon, cityLabel: String(label) };
+      }
+    }
+  } catch {
+    // Both IP providers unreachable
+  }
+
+  return null;
 }
 
 export function PrayerTimesCard() {
@@ -146,45 +218,33 @@ export function PrayerTimesCard() {
       lon: number,
       cityLabel: string,
       targetSchool: JuristicSchool,
-      source: "gps" | "timezone"
+      source: LocationSource
     ) => {
       setLoading(true);
       setErrorMsg(null);
       try {
-        const res = await fetch(
-          `https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(
-            lat.toFixed(4)
-          )}&longitude=${encodeURIComponent(
-            lon.toFixed(4)
-          )}&method=1&school=${targetSchool}`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) throw new Error("fetch_failed");
-        const json = await res.json();
+        const [timingsRes, localizedCity] = await Promise.all([
+          fetch(
+            `https://api.aladhan.com/v1/timings?latitude=${encodeURIComponent(
+              lat.toFixed(4)
+            )}&longitude=${encodeURIComponent(
+              lon.toFixed(4)
+            )}&method=1&school=${targetSchool}`,
+            { cache: "no-store" }
+          ),
+          source === "timezone"
+            ? Promise.resolve(cityLabel)
+            : resolveUrduCityName(lat, lon, cityLabel),
+        ]);
+
+        if (!timingsRes.ok) throw new Error("fetch_failed");
+        const json = await timingsRes.json();
         const t = json?.data?.timings;
         if (!t) throw new Error("invalid_response");
 
-        let resolvedLabel = cityLabel;
-        if (source === "gps") {
-          try {
-            const geoRes = await fetch(
-              `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
-                lat.toFixed(3)
-              )}&longitude=${encodeURIComponent(lon.toFixed(3))}&localityLanguage=ur`
-            );
-            if (geoRes.ok) {
-              const geo = await geoRes.json();
-              const name = geo?.city || geo?.locality || geo?.principalSubdivision;
-              if (name) resolvedLabel = String(name);
-            }
-          } catch {
-            // Keep default label
-          }
-        }
-
         const stored: StoredPrayerData = {
           dateKey: getTodayLocalKey(),
-          cityLabel: resolvedLabel,
+          cityLabel: localizedCity,
           timings: {
             Fajr: cleanTimeString(t.Fajr),
             Sunrise: cleanTimeString(t.Sunrise),
@@ -213,96 +273,114 @@ export function PrayerTimesCard() {
     []
   );
 
-  const loadDefaultForTimezone = useCallback(
+  const autoDetectAndLoad = useCallback(
     async (targetSchool: JuristicSchool) => {
-      const tz =
-        typeof Intl !== "undefined"
-          ? Intl.DateTimeFormat().resolvedOptions().timeZone
-          : "Asia/Karachi";
-      const fallback = TIMEZONE_FALLBACKS[tz] ?? {
-        city: "Karachi",
-        country: "Pakistan",
-        label: tz.split("/").pop()?.replace(/_/g, " ") || "آپ کا علاقہ",
-        lat: 24.8607,
-        lon: 67.0011,
-      };
-      await fetchByCoords(
-        fallback.lat,
-        fallback.lon,
-        fallback.label,
-        targetSchool,
-        "timezone"
-      );
+      setLocating(true);
+      setErrorMsg(null);
+      try {
+        // 1. Automatically detect actual city/coordinates via IP (zero prompt!)
+        const ipLoc = await detectLocationByIp();
+        if (ipLoc) {
+          await fetchByCoords(
+            ipLoc.lat,
+            ipLoc.lon,
+            ipLoc.cityLabel,
+            targetSchool,
+            "ip"
+          );
+          return;
+        }
+
+        // 2. Fallback to device timezone
+        const tz =
+          typeof Intl !== "undefined"
+            ? Intl.DateTimeFormat().resolvedOptions().timeZone
+            : "Asia/Karachi";
+        const fallback = TIMEZONE_FALLBACKS[tz] ?? {
+          label: tz.split("/").pop()?.replace(/_/g, " ") || "آپ کا علاقہ",
+          lat: 30.3753,
+          lon: 69.3451,
+        };
+        await fetchByCoords(
+          fallback.lat,
+          fallback.lon,
+          fallback.label,
+          targetSchool,
+          "timezone"
+        );
+      } finally {
+        setLocating(false);
+      }
     },
     [fetchByCoords]
   );
 
-  const requestGpsLocation = useCallback(
+  const refreshLocation = useCallback(
     (targetSchool: JuristicSchool) => {
-      if (typeof navigator === "undefined" || !navigator.geolocation) {
-        void loadDefaultForTimezone(targetSchool);
-        return;
-      }
       setLocating(true);
       setErrorMsg(null);
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setLocating(false);
-          void fetchByCoords(
-            pos.coords.latitude,
-            pos.coords.longitude,
-            "آپ کا علاقہ",
-            targetSchool,
-            "gps"
-          );
-        },
-        () => {
-          setLocating(false);
-          setErrorMsg("مقام کی اجازت نہیں ملی — ٹائم زون کے مطابق اوقات دکھائے جا رہے ہیں");
-          void loadDefaultForTimezone(targetSchool);
-        },
-        { enableHighAccuracy: false, timeout: 10_000, maximumAge: 600_000 }
-      );
+
+      // Try exact GPS first when user manually taps refresh; automatically fall back to IP
+      if (typeof navigator !== "undefined" && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setLocating(false);
+            void fetchByCoords(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              "آپ کا علاقہ",
+              targetSchool,
+              "gps"
+            );
+          },
+          () => {
+            void autoDetectAndLoad(targetSchool);
+          },
+          { enableHighAccuracy: false, timeout: 6_000, maximumAge: 600_000 }
+        );
+        return;
+      }
+
+      void autoDetectAndLoad(targetSchool);
     },
-    [fetchByCoords, loadDefaultForTimezone]
+    [autoDetectAndLoad, fetchByCoords]
   );
 
-  // Initial load from cache or refresh for today
+  // Automatic load on mount — uses cached GPS/IP for today, otherwise auto-detects via IP
   useEffect(() => {
     const savedSchool = readStoredSchool();
     setSchool(savedSchool);
 
     const cached = readStoredPrayerData();
     const today = getTodayLocalKey();
-    if (cached && cached.dateKey === today && cached.school === savedSchool) {
+
+    if (
+      cached &&
+      cached.dateKey === today &&
+      cached.school === savedSchool &&
+      cached.source !== "timezone"
+    ) {
       setData(cached);
-    } else if (cached?.source === "gps" && cached.lat && cached.lon) {
+      return;
+    }
+
+    if (cached && (cached.source === "gps" || cached.source === "ip")) {
       setData(cached);
       void fetchByCoords(
         cached.lat,
         cached.lon,
         cached.cityLabel,
         savedSchool,
-        "gps"
+        cached.source
       );
-    } else {
-      void loadDefaultForTimezone(savedSchool);
+      return;
     }
 
-    // Attempt silent GPS update if permission is already granted
-    if (typeof navigator !== "undefined" && navigator.permissions?.query) {
-      navigator.permissions
-        .query({ name: "geolocation" as PermissionName })
-        .then((perm) => {
-          if (perm.state === "granted" && cached?.source !== "gps") {
-            requestGpsLocation(savedSchool);
-          }
-        })
-        .catch(() => {});
-    }
-  }, [fetchByCoords, loadDefaultForTimezone, requestGpsLocation]);
+    // No valid GPS/IP location cached yet -> silently auto-detect user's real area!
+    void autoDetectAndLoad(savedSchool);
+  }, [autoDetectAndLoad, fetchByCoords]);
 
-  // Update live countdown every 30s
+  // Live countdown ticker
   useEffect(() => {
     const timer = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(timer);
@@ -316,10 +394,10 @@ export function PrayerTimesCard() {
     } catch {
       // ignore
     }
-    if (data?.lat && data?.lon) {
+    if (data?.lat !== undefined && data?.lon !== undefined) {
       void fetchByCoords(data.lat, data.lon, data.cityLabel, next, data.source);
     } else {
-      void loadDefaultForTimezone(next);
+      void autoDetectAndLoad(next);
     }
   };
 
@@ -339,7 +417,6 @@ export function PrayerTimesCard() {
       />
 
       <div className="p-4 sm:p-5">
-        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#b8dcc6] bg-[#e9f5ee] text-[#0f5132]">
@@ -350,7 +427,7 @@ export function PrayerTimesCard() {
               <div className="flex items-center gap-1 text-[11px] font-semibold text-[#7c5d1e]">
                 <MapPin className="h-3 w-3 shrink-0" />
                 <span className="truncate">
-                  {data?.cityLabel || "علاقے کے مطابق لوڈ ہو رہا ہے..."}
+                  {data?.cityLabel || "علاقہ خودکار تلاش کیا جا رہا ہے..."}
                 </span>
               </div>
             </div>
@@ -369,25 +446,27 @@ export function PrayerTimesCard() {
             <button
               type="button"
               disabled={locating || loading}
-              onClick={() => requestGpsLocation(school)}
+              onClick={() => refreshLocation(school)}
               className="inline-flex min-h-[32px] items-center gap-1 rounded-xl border border-[#b8dcc6] bg-[#e9f5ee] px-2.5 py-1 text-[11px] font-bold text-[#0f5132] transition hover:bg-[#dceee3] disabled:opacity-60"
-              title="میرا موجودہ علاقہ منتخب کریں"
+              title="لوکیشن تازہ کریں"
             >
-              {locating ? (
+              {locating || loading ? (
                 <RefreshCw className="h-3 w-3 animate-spin" />
               ) : (
                 <LocateFixed className="h-3 w-3" />
               )}
-              میرا علاقہ
+              اپڈیٹ
             </button>
           </div>
         </div>
 
-        {/* Next Prayer Highlight */}
         {nextPrayer && (
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#0f5132]/20 bg-gradient-to-l from-[#0b3d26] to-[#12623c] px-4 py-2.5 text-white">
             <div className="text-xs font-semibold text-[#e9d29b]">
-              اگلی نماز: <span className="text-sm font-bold text-white">{nextPrayer.label}</span>
+              اگلی نماز:{" "}
+              <span className="text-sm font-bold text-white">
+                {nextPrayer.label}
+              </span>
             </div>
             <div className="text-xs font-bold text-white">
               {formatRemaining(nextPrayer.minutesLeft)} باقی
@@ -395,11 +474,10 @@ export function PrayerTimesCard() {
           </div>
         )}
 
-        {/* Prayer Grid */}
-        {loading && !data ? (
+        {(loading || locating) && !data ? (
           <div className="flex items-center justify-center gap-2 py-8 text-xs text-[#41594c]">
             <RefreshCw className="h-4 w-4 animate-spin text-[#0f5132]" />
-            اوقاتِ نماز لوڈ ہو رہے ہیں...
+            آپ کے علاقے کے مطابق اوقاتِ نماز لوڈ ہو رہے ہیں...
           </div>
         ) : data ? (
           <div className="mt-3.5 grid grid-cols-3 gap-2 sm:grid-cols-6">
