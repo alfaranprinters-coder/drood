@@ -155,3 +155,59 @@ export function parseQuantityInput(raw: string): number | null {
   }
   return parsed;
 }
+
+export const reflectionCategorySchema = z.enum(["ayah", "hadith", "quote"], {
+  message: "درست قسم منتخب کریں (آیت، حدیث یا آج کی بات)۔",
+});
+
+const isoDateSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "تاریخ کا فارمیٹ YYYY-MM-DD ہونا چاہیے۔");
+
+const optionalTrimmedText = (min: number, max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} بہت طویل ہے۔`)
+    .refine((v) => v.length === 0 || v.length >= min, {
+      message: `${label} کم از کم ${min} حروف پر مشتمل ہونا چاہیے۔`,
+    })
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.trim().length > 0 ? v.trim() : null));
+
+export const adminCreateReflectionSchema = z.object({
+  category: reflectionCategorySchema,
+  publishDate: isoDateSchema.optional(),
+  title: optionalTrimmedText(2, 120, "عنوان"),
+  arabicText: optionalTrimmedText(2, 3000, "عربی متن"),
+  urduText: z
+    .string()
+    .trim()
+    .min(4, "اردو متن / ترجمہ کم از کم 4 حروف کا ہونا چاہیے۔")
+    .max(2000, "اردو متن بہت طویل ہے۔"),
+  reference: optionalTrimmedText(2, 160, "حوالہ"),
+  isPublished: z.boolean().optional().default(true),
+  isPinned: z.boolean().optional().default(false),
+});
+
+export const adminUpdateReflectionSchema = z
+  .object({
+    category: reflectionCategorySchema.optional(),
+    publishDate: isoDateSchema.optional(),
+    title: optionalTrimmedText(2, 120, "عنوان"),
+    arabicText: optionalTrimmedText(2, 3000, "عربی متن"),
+    urduText: z
+      .string()
+      .trim()
+      .min(4, "اردو متن / ترجمہ کم از کم 4 حروف کا ہونا چاہیے۔")
+      .max(2000, "اردو متن بہت طویل ہے۔")
+      .optional(),
+    reference: optionalTrimmedText(2, 160, "حوالہ"),
+    isPublished: z.boolean().optional(),
+    isPinned: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "اپڈیٹ کے لیے کم از کم ایک فیلڈ فراہم کریں۔",
+  });

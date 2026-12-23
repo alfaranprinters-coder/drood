@@ -26,8 +26,17 @@ import type {
   MissionStatus,
 } from "@/lib/types";
 import { formatCount, formatDateTime } from "@/lib/ledger";
+import { AdminDailyReflectionsPanel } from "@/components/AdminDailyReflectionsPanel";
 
-type AdminTab = "overview" | "mission" | "members" | "ledger" | "corrections" | "admins" | "audit";
+type AdminTab =
+  | "overview"
+  | "mission"
+  | "reflections"
+  | "members"
+  | "ledger"
+  | "corrections"
+  | "admins"
+  | "audit";
 
 interface AdminUserRow {
   user_id: string;
@@ -354,6 +363,13 @@ export function AdminDashboardClient() {
     router.refresh();
   };
 
+  const handlePanelNotify = useCallback(
+    (msg: { kind: "ok" | "err"; text: string }) => {
+      setMessage(msg);
+    },
+    []
+  );
+
   if (loading && !overview) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f6f9f7] text-sm text-[#41594c]">
@@ -368,6 +384,7 @@ export function AdminDashboardClient() {
   const tabs: Array<{ id: AdminTab; label: string; badge?: number }> = [
     { id: "overview", label: "جائزہ" },
     { id: "mission", label: "ذکر و ہدف" },
+    { id: "reflections", label: "روزانہ کا پیغام" },
     { id: "members", label: "اراکین", badge: overview.metrics.totalMembers },
     { id: "ledger", label: "کھاتہ" },
     {
@@ -971,6 +988,11 @@ export function AdminDashboardClient() {
               </div>
             </section>
           </div>
+        )}
+
+        {/* DAILY REFLECTIONS TAB */}
+        {activeTab === "reflections" && (
+          <AdminDailyReflectionsPanel onNotify={handlePanelNotify} />
         )}
 
         {/* AUDIT LOG TAB */}

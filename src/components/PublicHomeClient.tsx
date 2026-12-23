@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, WifiOff, RefreshCw, Sparkles } from "lucide-react";
-import type { MissionAggregate } from "@/lib/types";
+import type { DailyReflection, MissionAggregate } from "@/lib/types";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
+import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
 import {
   cachePublicAggregate,
   getCachedPublicAggregate,
@@ -12,11 +13,13 @@ import {
 
 interface PublicHomeClientProps {
   initialAggregate: MissionAggregate | null;
+  initialReflections?: DailyReflection[];
   supabaseConfigured: boolean;
 }
 
 export function PublicHomeClient({
   initialAggregate,
+  initialReflections = [],
   supabaseConfigured,
 }: PublicHomeClientProps) {
   const [aggregate, setAggregate] = useState<MissionAggregate | null>(
@@ -129,6 +132,11 @@ export function PublicHomeClient({
             <ArrowLeft className="h-5 w-5" />
           </Link>
         </div>
+
+        <DailyReflectionsSection
+          initialItems={initialReflections}
+          supabaseConfigured={supabaseConfigured}
+        />
       </main>
 
       <footer className="pb-safe mt-4 border-t border-[#dde7e0] bg-white pt-3.5 text-xs text-[#41594c]">

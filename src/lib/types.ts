@@ -111,3 +111,24 @@ export type SyncState =
   | "syncing"
   | "synced"
   | "failed";
+
+export type ReflectionCategory = "ayah" | "hadith" | "quote";
+
+export interface DailyReflection {
+  id: string;
+  category: ReflectionCategory;
+  publish_date: string;
+  title: string | null;
+  arabic_text: string | null;
+  urdu_text: string;
+  reference: string | null;
+  is_published: boolean;
+  is_pinned: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DailyReflectionsPayload {
+  date: string;
+  items: DailyReflection[];
+}
