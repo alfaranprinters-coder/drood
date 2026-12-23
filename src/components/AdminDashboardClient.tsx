@@ -26,11 +26,13 @@ import type {
 } from "@/lib/types";
 import { formatCount, formatDateTime } from "@/lib/ledger";
 import { AdminDailyReflectionsPanel } from "@/components/AdminDailyReflectionsPanel";
+import { AdminTodayReportPanel } from "@/components/AdminTodayReportPanel";
 import { AppLogo } from "@/components/AppLogo";
 import { BrandWordmark } from "@/components/BrandWordmark";
 
 type AdminTab =
   | "overview"
+  | "today"
   | "mission"
   | "reflections"
   | "members"
@@ -384,6 +386,7 @@ export function AdminDashboardClient() {
 
   const tabs: Array<{ id: AdminTab; label: string; badge?: number }> = [
     { id: "overview", label: "جائزہ" },
+    { id: "today", label: "آج کی رپورٹ" },
     { id: "mission", label: "ذکر و ہدف" },
     { id: "reflections", label: "روزانہ کا پیغام" },
     { id: "members", label: "اراکین", badge: overview.metrics.totalMembers },
@@ -984,6 +987,9 @@ export function AdminDashboardClient() {
             </section>
           </div>
         )}
+
+        {/* TODAY'S MEMBER REPORT TAB */}
+        {activeTab === "today" && <AdminTodayReportPanel />}
 
         {/* DAILY REFLECTIONS TAB */}
         {activeTab === "reflections" && (
