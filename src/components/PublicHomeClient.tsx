@@ -128,30 +128,22 @@ export function PublicHomeClient({
 
         {activeHub === null ? (
           <div className="space-y-5 sm:space-y-6">
-            {/* Clean Royal Brand Centerpiece */}
-            <section className="relative overflow-hidden rounded-[2rem] border-2 border-[#b8944f]/50 bg-gradient-to-br from-[#0b3e26] via-[#0f5132] to-[#082d1c] px-5 py-7 text-center text-white shadow-[0_18px_40px_-20px_rgba(11,59,36,0.75)] sm:px-8 sm:py-9">
+            {/* Clean White Royal Brand Centerpiece */}
+            <section className="relative overflow-hidden rounded-[2rem] border-2 border-[#b8944f]/55 bg-white px-5 py-7 text-center shadow-[0_12px_34px_-18px_rgba(15,81,50,0.22)] sm:px-8 sm:py-9">
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute -top-16 -left-16 h-44 w-44 rounded-full bg-[#d4b16a]/15 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-16 -right-16 h-44 w-44 rounded-full bg-[#198754]/20 blur-3xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#b8944f] via-[#f0d89d] to-[#b8944f]"
+                className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#0f5132] via-[#b8944f] to-[#0f5132]"
               />
 
               <div className="relative flex flex-col items-center justify-center gap-3.5">
                 <AppLogo
-                  size={84}
+                  size={88}
                   priority
-                  className="ring-2 ring-[#d4b16a]/70 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"
+                  className="ring-2 ring-[#b8944f]/55 shadow-[0_6px_18px_rgba(15,81,50,0.16)]"
                 />
-                <TopAutoDate variant="gold" />
-                <BrandWordmark variant="gold" height={54} priority />
-                <p className="max-w-md text-xs text-[#cde6d8] sm:text-sm">
+                <TopAutoDate variant="light" />
+                <BrandWordmark variant="emerald" height={58} priority />
+                <p className="max-w-md text-xs font-semibold text-[#41594c] sm:text-sm">
                   درود شریف، آج کی آیت، حدیث اور روحانی بات
                 </p>
               </div>
