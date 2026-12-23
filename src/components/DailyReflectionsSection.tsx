@@ -32,6 +32,9 @@ const CATEGORY_ICONS: Record<ReflectionCategory, typeof BookOpen> = {
 interface DailyReflectionsSectionProps {
   initialItems: DailyReflection[];
   supabaseConfigured: boolean;
+  controlledCategory?: ReflectionCategory | null;
+  onCategoryChange?: (category: ReflectionCategory) => void;
+  hideHeaderTabs?: boolean;
 }
 
 function formatShareText(item: DailyReflection): string {
@@ -70,10 +73,19 @@ function writeCachedReflections(items: DailyReflection[]): void {
 export function DailyReflectionsSection({
   initialItems,
   supabaseConfigured,
+  controlledCategory,
+  onCategoryChange,
+  hideHeaderTabs = false,
 }: DailyReflectionsSectionProps) {
   const [items, setItems] = useState<DailyReflection[]>(initialItems);
-  const [selectedCategory, setSelectedCategory] =
+  const [internalCategory, setInternalCategory] =
     useState<ReflectionCategory | null>(() => initialItems[0]?.category ?? null);
+  const selectedCategory =
+    controlledCategory !== undefined ? controlledCategory : internalCategory;
+  const setSelectedCategory = (cat: ReflectionCategory) => {
+    setInternalCategory(cat);
+    onCategoryChange?.(cat);
+  };
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [sharedId, setSharedId] = useState<string | null>(null);
 
@@ -94,7 +106,7 @@ export function DailyReflectionsSection({
           if (active && Array.isArray(data.items) && data.items.length > 0) {
             setItems(data.items);
             writeCachedReflections(data.items);
-            setSelectedCategory((prev) =>
+            setInternalCategory((prev) =>
               prev && data.items.some((i) => i.category === prev)
                 ? prev
                 : data.items[0].category
@@ -112,7 +124,7 @@ export function DailyReflectionsSection({
       const cached = readCachedReflections();
       if (active && cached && cached.length > 0) {
         setItems(cached);
-        setSelectedCategory((prev) =>
+        setInternalCategory((prev) =>
           prev && cached.some((i) => i.category === prev)
             ? prev
             : cached[0].category
@@ -215,7 +227,7 @@ export function DailyReflectionsSection({
           </div>
 
           {/* Category pill tabs */}
-          {items.length > 1 && (
+          {!hideHeaderTabs && items.length > 1 && (
             <div
               role="tablist"
               aria-label="روزانہ پیغام کی اقسام"

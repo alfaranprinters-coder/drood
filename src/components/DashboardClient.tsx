@@ -37,8 +37,10 @@ import {
 } from "@/lib/offline/syncEngine";
 import { formatCount, formatDateTime } from "@/lib/ledger";
 import { parseQuantityInput } from "@/lib/validation";
+import { AppLogo } from "@/components/AppLogo";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
+import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
 
 interface DashboardClientProps {
@@ -78,6 +80,7 @@ export function DashboardClient({
 
   const [quantityInput, setQuantityInput] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [activeHub, setActiveHub] = useState<HubSection>("durood");
   const [feedback, setFeedback] = useState<{
     kind: "success" | "local" | "error";
     text: string;
@@ -489,38 +492,40 @@ export function DashboardClient({
   const aggregate: MissionAggregate = summary.aggregate;
 
   return (
-    <div className="pb-safe min-h-screen bg-[#f6f9f7]">
-      <header className="sticky top-0 z-20 border-b border-[#dde7e0] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+    <div className="pb-safe min-h-screen bg-[#f4f8f5]">
+      <header className="sticky top-0 z-20 border-b border-[#d5e3db] bg-white/95 shadow-[0_1px_12px_-6px_rgba(15,81,50,0.18)] backdrop-blur">
+        <div className="mx-auto flex max-w-4xl items-center justify-between gap-2 px-4 py-2.5 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Link
-              href="/"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0f5132] to-[#198754] text-xs font-bold text-white shadow-xs"
-            >
-              ذکر
+            <Link href="/" className="shrink-0">
+              <AppLogo size={42} priority />
             </Link>
             <div className="min-w-0">
-              <h1 className="truncate text-base font-bold text-[#0f2419] sm:text-lg">
+              <h1 className="truncate text-base font-bold text-[#0b2e1e] sm:text-lg">
                 {aggregate.title}
               </h1>
-              <p className="truncate text-xs font-semibold text-[#41594c]">
+              <p className="truncate text-xs font-semibold text-[#7c5d1e]">
                 {summary.member.display_name}
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={handleLogout}
-            title="لاگ آؤٹ"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#dde7e0] bg-white text-[#41594c] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 active:scale-95"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="لاگ آؤٹ"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d5e3db] bg-white text-[#41594c] transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 active:scale-95"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
+        {/* 4 Prominent Quick Hub Buttons */}
+        <QuickHubNav active={activeHub} onSelect={setActiveHub} />
+
         {/* Compact Status Strip */}
         <div className="surface-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 sm:px-4">
           <SyncStatusBadge
@@ -575,11 +580,33 @@ export function DashboardClient({
           </div>
         )}
 
+        {activeHub !== "durood" ? (
+          <DailyReflectionsSection
+            initialItems={[]}
+            supabaseConfigured={supabaseConfigured}
+            controlledCategory={activeHub}
+            onCategoryChange={(cat) => setActiveHub(cat)}
+            hideHeaderTabs
+          />
+        ) : (
+          <>
         <CollectiveProgressCard aggregate={aggregate} />
 
         {/* Input Card + Personal Total */}
         <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-5">
-          <section className="surface-card rounded-3xl p-4 md:col-span-3 sm:p-6">
+          <section className="relative overflow-hidden rounded-3xl border border-[#c9ddd1] bg-white p-4 shadow-[0_2px_10px_rgba(15,36,25,0.04),0_14px_30px_-18px_rgba(15,81,50,0.2)] md:col-span-3 sm:p-6">
+            <div
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#0f5132] via-[#b8944f] to-[#0f5132]"
+            />
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-sm font-bold text-[#0b2e1e]">
+                اپنا درود شریف شامل کریں
+              </h2>
+              <span className="rounded-full border border-[#e0cfa6] bg-[#fbf6ea] px-2.5 py-0.5 text-[10px] font-bold text-[#7c5d1e]">
+                آف لائن محفوظ
+              </span>
+            </div>
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
                 {PRESET_COUNTS.map((preset) => (
@@ -588,7 +615,7 @@ export function DashboardClient({
                     type="button"
                     disabled={missionPaused || summary.member.status === "suspended"}
                     onClick={() => setQuantityInput(String(preset))}
-                    className="font-sans min-h-[44px] rounded-xl border border-[#d6e4dc] bg-[#f4f8f5] px-2 py-2 text-sm font-bold text-[#0f5132] tabular-nums transition hover:border-[#0f5132] hover:bg-[#e6f3eb] active:scale-[0.97] disabled:opacity-50"
+                    className="font-sans min-h-[44px] rounded-xl border border-[#d6e4dc] bg-gradient-to-b from-[#f8fbf9] to-[#eef6f1] px-2 py-2 text-sm font-bold text-[#0f5132] tabular-nums transition hover:border-[#b8944f] hover:from-[#fbf6ea] hover:to-[#f5ebd2] hover:text-[#684e19] active:scale-[0.97] disabled:opacity-50"
                   >
                     +{preset}
                   </button>
@@ -605,7 +632,7 @@ export function DashboardClient({
                   disabled={missionPaused || summary.member.status === "suspended"}
                   value={quantityInput}
                   onChange={(e) => setQuantityInput(e.target.value)}
-                  className="font-sans min-h-[54px] flex-1 rounded-2xl border border-[#c5d4cb] bg-white px-4 py-3 text-center text-2xl font-bold text-[#0f2419] tabular-nums placeholder:text-[#98aa9f] focus:border-[#0f5132] focus:outline-none focus:ring-2 focus:ring-[#0f5132]/15 disabled:bg-[#f6f9f7]"
+                  className="font-sans min-h-[54px] flex-1 rounded-2xl border border-[#c5d4cb] bg-[#fafcfb] px-4 py-3 text-center text-2xl font-bold text-[#0b2e1e] tabular-nums placeholder:text-[#98aa9f] focus:border-[#0f5132] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#b8944f]/30 disabled:bg-[#f6f9f7]"
                 />
                 <button
                   type="submit"
@@ -615,7 +642,7 @@ export function DashboardClient({
                     summary.member.status === "suspended"
                   }
                   data-testid="submit-recitation-btn"
-                  className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#0f5132] px-7 py-3 text-base font-bold text-white shadow-sm transition hover:bg-[#0b3d26] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:text-sm"
+                  className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-[#0b3d26] to-[#12623c] px-7 py-3 text-base font-bold text-white shadow-[0_8px_20px_-8px_rgba(15,81,50,0.65)] transition hover:from-[#09321f] hover:to-[#0f5132] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto sm:text-sm"
                 >
                   <Plus className="h-5 w-5 sm:h-4 sm:w-4" />
                   {submitting ? "..." : "شامل کریں"}
@@ -647,22 +674,29 @@ export function DashboardClient({
             </form>
           </section>
 
-          <section className="flex flex-col items-center justify-center rounded-3xl bg-gradient-to-br from-[#0f5132] to-[#0b3b24] p-6 text-center text-white shadow-sm md:col-span-2">
-            <div className="text-xs font-semibold text-[#cbe8d8]">میرا کل</div>
+          <section className="relative flex flex-col items-center justify-center overflow-hidden rounded-3xl border border-[#0b3b24] bg-gradient-to-br from-[#0e4e30] via-[#0b3b24] to-[#072617] p-6 text-center text-white shadow-[0_14px_30px_-14px_rgba(11,59,36,0.7)] md:col-span-2">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-[#b8944f] via-[#f0d89d] to-[#b8944f]"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-10 -right-10 h-32 w-32 rounded-full bg-[#d4b16a]/15 blur-2xl"
+            />
+            <div className="relative text-xs font-semibold text-[#e9d29b]">
+              میرا کل درود شریف
+            </div>
             <div
               data-testid="personal-total"
-              className="font-sans mt-2 break-all text-4xl font-bold tracking-tight tabular-nums sm:text-5xl"
+              className="font-sans relative mt-2 break-all text-4xl font-bold tracking-tight text-white tabular-nums drop-shadow-sm sm:text-5xl"
             >
               {formatCount(summary.personal_total)}
             </div>
+            <div className="relative mt-2.5 h-0.5 w-12 rounded-full bg-[#d4b16a]/70" />
           </section>
         </div>
-
-        {/* Daily Spiritual Guidance (isolated from Durood ledger) */}
-        <DailyReflectionsSection
-          initialItems={[]}
-          supabaseConfigured={supabaseConfigured}
-        />
+          </>
+        )}
 
         {/* Pending Queue */}
         {pendingEntries.length > 0 && (

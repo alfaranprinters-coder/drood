@@ -6,8 +6,8 @@
 //  - NEVER caches /api/* responses (protects privacy, auth sessions, & live totals).
 //  - Triggers Background Sync notification to clients when supported.
 
-const CACHE_VERSION = "durood-shell-v6";
-const STATIC_CACHE = "durood-static-v6";
+const CACHE_VERSION = "durood-shell-v7";
+const STATIC_CACHE = "durood-static-v7";
 
 const PRECACHE_URLS = [
   "/",
@@ -15,6 +15,7 @@ const PRECACHE_URLS = [
   "/register",
   "/offline",
   "/manifest.webmanifest",
+  "/icons/logo-256.webp",
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];
@@ -104,6 +105,7 @@ self.addEventListener("fetch", (event) => {
     url.pathname.startsWith("/_next/static/") ||
     url.pathname.startsWith("/icons/") ||
     url.pathname.endsWith(".png") ||
+    url.pathname.endsWith(".webp") ||
     url.pathname.endsWith(".svg") ||
     url.pathname.endsWith(".woff2") ||
     url.pathname.endsWith(".css") ||

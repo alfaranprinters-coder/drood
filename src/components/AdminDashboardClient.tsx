@@ -12,7 +12,6 @@ import {
   RefreshCw,
   RotateCcw,
   Save,
-  ShieldCheck,
   UserPlus,
   Users,
   XCircle,
@@ -27,6 +26,7 @@ import type {
 } from "@/lib/types";
 import { formatCount, formatDateTime } from "@/lib/ledger";
 import { AdminDailyReflectionsPanel } from "@/components/AdminDailyReflectionsPanel";
+import { AppLogo } from "@/components/AppLogo";
 
 type AdminTab =
   | "overview"
@@ -403,9 +403,7 @@ export function AdminDashboardClient() {
       <header className="border-b border-[#dfe8e2] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f5132] text-white">
-              <ShieldCheck className="h-5 w-5" />
-            </div>
+            <AppLogo size={42} priority />
             <div>
               <h1 className="text-lg font-bold text-[#0f2419]">
                 {overview.aggregate.title}
