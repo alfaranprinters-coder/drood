@@ -571,7 +571,7 @@ export function DashboardClient({
           </div>
         )}
 
-        {activeHub !== null && (
+        {activeHub !== null && activeHub !== "durood" && (
           <QuickHubNav active={activeHub} onSelect={setActiveHub} />
         )}
 

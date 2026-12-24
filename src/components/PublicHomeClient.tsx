@@ -172,7 +172,9 @@ export function PublicHomeClient({
               </button>
             </div>
 
-            <QuickHubNav active={activeHub} onSelect={setActiveHub} />
+            {activeHub !== "durood" && (
+              <QuickHubNav active={activeHub} onSelect={setActiveHub} />
+            )}
 
             {activeHub === "durood" ? (
               <div className="space-y-4 sm:space-y-5">
