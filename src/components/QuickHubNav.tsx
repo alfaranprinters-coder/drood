@@ -61,61 +61,109 @@ export function QuickHubNav({
   onSelect,
   neutralMode = false,
 }: QuickHubNavProps) {
+  const [duroodItem, ...secondaryItems] = HUB_ITEMS;
+  const DuroodIcon = duroodItem.icon;
+  const isDuroodActive = !neutralMode && active === duroodItem.id;
+
   return (
-    <nav
-      aria-label="مرکزی حصے"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-3.5"
-    >
-      {HUB_ITEMS.map((item) => {
-        const Icon = item.icon;
-        const isActive = !neutralMode && active === item.id;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            onClick={() => onSelect(item.id)}
-            aria-pressed={isActive}
-            className={`group relative flex min-h-[78px] items-center gap-2.5 overflow-hidden rounded-2xl border px-3.5 py-3 text-right transition duration-200 active:scale-[0.98] sm:min-h-[84px] sm:px-4 ${
-              isActive
-                ? item.activeClass
-                : neutralMode
-                  ? "border-[#c9ddd1] bg-white text-[#0b2e1e] shadow-[0_4px_16px_-10px_rgba(15,81,50,0.22)] hover:border-[#b8944f] hover:bg-[#fffdf8]"
-                  : "border-[#d8e5dd] bg-white text-[#0f2419] shadow-[0_1px_3px_rgba(15,36,25,0.04)] hover:border-[#b8944f]/60 hover:bg-[#fcfdfc]"
+    <nav aria-label="مرکزی حصے" className="space-y-3 sm:space-y-3.5">
+      {/* Primary Featured Card: Durood Sharif */}
+      <button
+        type="button"
+        onClick={() => onSelect(duroodItem.id)}
+        aria-pressed={isDuroodActive}
+        className={`group relative flex min-h-[88px] w-full items-center justify-center gap-3.5 overflow-hidden rounded-2xl border px-5 py-4 transition duration-200 active:scale-[0.99] sm:min-h-[96px] sm:gap-4 sm:px-6 ${
+          isDuroodActive
+            ? duroodItem.activeClass
+            : neutralMode
+              ? "border-[#c9ddd1] bg-white text-[#0b2e1e] shadow-[0_6px_20px_-10px_rgba(15,81,50,0.24)] hover:border-[#b8944f] hover:bg-[#fffdf8]"
+              : "border-[#d8e5dd] bg-white text-[#0f2419] shadow-[0_2px_6px_rgba(15,36,25,0.05)] hover:border-[#b8944f]/60 hover:bg-[#fcfdfc]"
+        }`}
+      >
+        {isDuroodActive && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-l from-transparent via-[#e5c984] to-transparent"
+          />
+        )}
+
+        <div
+          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition sm:h-13 sm:w-13 ${
+            isDuroodActive
+              ? duroodItem.iconActiveClass
+              : "border-[#e0ece5] bg-[#f4f9f6] text-[#0f5132] group-hover:border-[#b8944f]/40 group-hover:bg-[#fbf6ea] group-hover:text-[#7c5d1e]"
+          }`}
+        >
+          <DuroodIcon className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
+        </div>
+
+        <div className="min-w-0 text-right">
+          <div className="text-base font-bold leading-snug sm:text-lg">
+            {duroodItem.label}
+          </div>
+          <div
+            className={`text-xs font-medium sm:text-[13px] ${
+              isDuroodActive ? "text-white/85" : "text-[#587063]"
             }`}
           >
-            {/* Subtle top gold line on active card */}
-            {isActive && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-l from-transparent via-[#e5c984] to-transparent"
-              />
-            )}
+            {duroodItem.subtitle}
+          </div>
+        </div>
+      </button>
 
-            <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
+      {/* Secondary Row: 3 Equal Justified Cards */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
+        {secondaryItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = !neutralMode && active === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => onSelect(item.id)}
+              aria-pressed={isActive}
+              className={`group relative flex min-h-[92px] flex-col items-center justify-center gap-1.5 overflow-hidden rounded-2xl border px-2 py-3 text-center transition duration-200 active:scale-[0.98] sm:min-h-[84px] sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-right ${
                 isActive
-                  ? item.iconActiveClass
-                  : "border-[#e0ece5] bg-[#f4f9f6] text-[#0f5132] group-hover:border-[#b8944f]/40 group-hover:bg-[#fbf6ea] group-hover:text-[#7c5d1e]"
+                  ? item.activeClass
+                  : neutralMode
+                    ? "border-[#c9ddd1] bg-white text-[#0b2e1e] shadow-[0_4px_16px_-10px_rgba(15,81,50,0.22)] hover:border-[#b8944f] hover:bg-[#fffdf8]"
+                    : "border-[#d8e5dd] bg-white text-[#0f2419] shadow-[0_1px_3px_rgba(15,36,25,0.04)] hover:border-[#b8944f]/60 hover:bg-[#fcfdfc]"
               }`}
             >
-              <Icon className="h-4.5 w-4.5" />
-            </div>
+              {/* Subtle top gold line on active card */}
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-l from-transparent via-[#e5c984] to-transparent"
+                />
+              )}
 
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-[13px] font-bold leading-snug sm:text-sm">
-                {item.label}
-              </div>
               <div
-                className={`truncate text-[10px] font-medium sm:text-[11px] ${
-                  isActive ? "text-white/80" : "text-[#587063]"
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition sm:h-10 sm:w-10 ${
+                  isActive
+                    ? item.iconActiveClass
+                    : "border-[#e0ece5] bg-[#f4f9f6] text-[#0f5132] group-hover:border-[#b8944f]/40 group-hover:bg-[#fbf6ea] group-hover:text-[#7c5d1e]"
                 }`}
               >
-                {item.subtitle}
+                <Icon className="h-4 w-4 sm:h-4.5 sm:w-4.5" />
               </div>
-            </div>
-          </button>
-        );
-      })}
+
+              <div className="min-w-0">
+                <div className="text-[12px] font-bold leading-snug sm:text-sm">
+                  {item.label}
+                </div>
+                <div
+                  className={`text-[10px] font-medium leading-tight sm:text-[11px] ${
+                    isActive ? "text-white/80" : "text-[#587063]"
+                  }`}
+                >
+                  {item.subtitle}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
     </nav>
   );
 }
