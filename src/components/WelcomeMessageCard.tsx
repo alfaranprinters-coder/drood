@@ -37,11 +37,11 @@ export function WelcomeMessageCard() {
         <div className="flex justify-center">
           <Image
             src="/icons/salam-calligraphy.png"
-            alt="السلام علیکم"
-            width={1163}
-            height={479}
+            alt="السلام علیکم و رحمۃ اللہ و برکاتہ"
+            width={1023}
+            height={549}
             priority
-            className="h-auto w-56 mix-blend-multiply select-none sm:w-72"
+            className="h-auto w-48 mix-blend-multiply select-none sm:w-60"
           />
         </div>
 
