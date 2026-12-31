@@ -89,12 +89,22 @@ export function QuickHubNav({
           />
         )}
 
+        {!isDuroodActive && neutralMode && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 left-3 flex h-3 w-3 items-center justify-center"
+          >
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#198754] opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#0f5132]" />
+          </span>
+        )}
+
         <div
           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition sm:h-13 sm:w-13 ${
             isDuroodActive
               ? duroodItem.iconActiveClass
               : neutralMode
-                ? "durood-cta-icon border-[#d6e9de] bg-[#ecf6f0] text-[#0f5132] group-hover:text-[#7c5d1e]"
+                ? "durood-cta-icon border-[#198754] bg-[#c6e8d4] text-[#0b3d26]"
                 : "border-[#e0ece5] bg-[#f4f9f6] text-[#0f5132] group-hover:border-[#b8944f]/40 group-hover:bg-[#fbf6ea] group-hover:text-[#7c5d1e]"
           }`}
         >
