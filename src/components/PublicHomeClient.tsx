@@ -12,7 +12,6 @@ import { AppLogo } from "@/components/AppLogo";
 import { BrandWordmark } from "@/components/BrandWordmark";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
-import { PrayerTimesCard } from "@/components/PrayerTimesCard";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
 import { TopAutoDate } from "@/components/TopAutoDate";
 import { WelcomeMessageCard } from "@/components/WelcomeMessageCard";
@@ -161,8 +160,6 @@ export function PublicHomeClient({
             {/* Introductory Message in Jameel Noori Nastaleeq */}
             <WelcomeMessageCard />
 
-            {/* Location-Aware Prayer Times */}
-            <PrayerTimesCard />
           </div>
         ) : (
           <div className="space-y-4">

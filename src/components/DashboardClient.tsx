@@ -41,7 +41,6 @@ import { AppLogo } from "@/components/AppLogo";
 import { BrandWordmark } from "@/components/BrandWordmark";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
-import { PrayerTimesCard } from "@/components/PrayerTimesCard";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
 import { WelcomeMessageCard } from "@/components/WelcomeMessageCard";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
@@ -584,8 +583,6 @@ export function DashboardClient({
             {/* Introductory Message in Jameel Noori Nastaleeq */}
             <WelcomeMessageCard />
 
-            {/* Location-Aware Prayer Times */}
-            <PrayerTimesCard />
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2">
