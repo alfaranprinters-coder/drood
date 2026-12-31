@@ -15,6 +15,7 @@ import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
 import { PrayerTimesCard } from "@/components/PrayerTimesCard";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
 import { TopAutoDate } from "@/components/TopAutoDate";
+import { WelcomeMessageCard } from "@/components/WelcomeMessageCard";
 import {
   cachePublicAggregate,
   getCachedPublicAggregate,
@@ -149,12 +150,16 @@ export function PublicHomeClient({
               </div>
             </section>
 
-            {/* 4 Prominent Essential Buttons */}
+            {/* Primary Featured Durood Sharif Button */}
             <QuickHubNav
               active={"durood"}
               onSelect={(sec) => setActiveHub(sec)}
               neutralMode
+              hideSecondaryRow
             />
+
+            {/* Introductory Message in Jameel Noori Nastaleeq */}
+            <WelcomeMessageCard />
 
             {/* Location-Aware Prayer Times */}
             <PrayerTimesCard />

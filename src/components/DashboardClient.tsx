@@ -43,6 +43,7 @@ import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
 import { PrayerTimesCard } from "@/components/PrayerTimesCard";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
+import { WelcomeMessageCard } from "@/components/WelcomeMessageCard";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
 import { TopAutoDate } from "@/components/TopAutoDate";
 
@@ -204,7 +205,7 @@ export function DashboardClient({
           );
         }
 
-        if (result.synced > 0) {
+        if (result.synced > 0 || force) {
           await fetchServerDashboard();
         }
 
@@ -259,7 +260,7 @@ export function DashboardClient({
           return;
         }
 
-        if (pending.length > 0) {
+        if (pending.length > 0 && serverSummary) {
           await triggerSync(false, true);
         }
       } else if (pending.length > 0 && active) {
@@ -280,13 +281,21 @@ export function DashboardClient({
     const onOnline = () => {
       setIsOnline(true);
       void triggerSync(false, true);
+      void fetchServerDashboard();
     };
     const onOffline = () => {
       setIsOnline(false);
       setSyncState("offline");
     };
-    const onVisibility = () => {
+    const onWake = () => {
       if (document.visibilityState === "visible" && navigator.onLine) {
+        void triggerSync(false, true);
+        void fetchServerDashboard();
+      }
+    };
+    const onNetworkChange = () => {
+      if (navigator.onLine) {
+        setIsOnline(true);
         void triggerSync(false, true);
       }
     };
@@ -296,9 +305,21 @@ export function DashboardClient({
       }
     };
 
+    const connection = (
+      navigator as Navigator & {
+        connection?: {
+          addEventListener?: (type: string, listener: () => void) => void;
+          removeEventListener?: (type: string, listener: () => void) => void;
+        };
+      }
+    ).connection;
+
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
-    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pageshow", onWake);
+    window.addEventListener("focus", onWake);
+    document.addEventListener("visibilitychange", onWake);
+    connection?.addEventListener?.("change", onNetworkChange);
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.addEventListener("message", onSwMessage);
     }
@@ -312,13 +333,16 @@ export function DashboardClient({
     return () => {
       window.removeEventListener("online", onOnline);
       window.removeEventListener("offline", onOffline);
-      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pageshow", onWake);
+      window.removeEventListener("focus", onWake);
+      document.removeEventListener("visibilitychange", onWake);
+      connection?.removeEventListener?.("change", onNetworkChange);
       if ("serviceWorker" in navigator) {
         navigator.serviceWorker.removeEventListener("message", onSwMessage);
       }
       window.clearInterval(interval);
     };
-  }, [pendingEntries, triggerSync]);
+  }, [fetchServerDashboard, pendingEntries, triggerSync]);
 
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -401,6 +425,7 @@ export function DashboardClient({
         setFeedback({ kind: "local", text: `${formatCount(parsed)} محفوظ (منتظر)` });
       } else {
         setSyncState("pending");
+        setFeedback({ kind: "local", text: `${formatCount(parsed)} محفوظ (ہم آہنگی منتظر)` });
       }
     } catch {
       setFeedback({ kind: "error", text: "محفوظ نہیں ہو سکا" });
@@ -548,12 +573,16 @@ export function DashboardClient({
               </div>
             </section>
 
-            {/* 4 Prominent Essential Buttons */}
+            {/* Primary Featured Durood Sharif Button */}
             <QuickHubNav
               active="durood"
               onSelect={(sec) => setActiveHub(sec)}
               neutralMode
+              hideSecondaryRow
             />
+
+            {/* Introductory Message in Jameel Noori Nastaleeq */}
+            <WelcomeMessageCard />
 
             {/* Location-Aware Prayer Times */}
             <PrayerTimesCard />

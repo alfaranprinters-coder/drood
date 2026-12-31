@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Amiri, Noto_Naskh_Arabic, Inter } from "next/font/google";
+import {
+  Amiri,
+  Noto_Naskh_Arabic,
+  Noto_Nastaliq_Urdu,
+  Inter,
+} from "next/font/google";
 import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 import "./globals.css";
 
@@ -14,6 +19,13 @@ const notoNaskh = Noto_Naskh_Arabic({
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-naskh",
+  display: "swap",
+});
+
+const notoNastaliq = Noto_Nastaliq_Urdu({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-nastaleeq",
   display: "swap",
 });
 
@@ -60,7 +72,7 @@ export default function RootLayout({
     <html
       lang="ur"
       dir="rtl"
-      className={`${amiri.variable} ${notoNaskh.variable} ${inter.variable}`}
+      className={`${amiri.variable} ${notoNaskh.variable} ${notoNastaliq.variable} ${inter.variable}`}
     >
       <body className="font-urdu min-h-screen bg-white text-[#0f2419] antialiased selection:bg-[#e9f5ee] selection:text-[#0f5132]">
         <ServiceWorkerRegistrar />

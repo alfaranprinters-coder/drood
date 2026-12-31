@@ -8,6 +8,7 @@ interface QuickHubNavProps {
   active: HubSection;
   onSelect: (section: HubSection) => void;
   neutralMode?: boolean;
+  hideSecondaryRow?: boolean;
 }
 
 const HUB_ITEMS: Array<{
@@ -60,6 +61,7 @@ export function QuickHubNav({
   active,
   onSelect,
   neutralMode = false,
+  hideSecondaryRow = false,
 }: QuickHubNavProps) {
   const [duroodItem, ...secondaryItems] = HUB_ITEMS;
   const DuroodIcon = duroodItem.icon;
@@ -112,6 +114,7 @@ export function QuickHubNav({
       </button>
 
       {/* Secondary Row: 3 Equal Justified Cards */}
+      {!hideSecondaryRow && (
       <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
         {secondaryItems.map((item) => {
           const Icon = item.icon;
@@ -164,6 +167,7 @@ export function QuickHubNav({
           );
         })}
       </div>
+      )}
     </nav>
   );
 }
