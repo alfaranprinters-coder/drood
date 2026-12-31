@@ -44,7 +44,6 @@ import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
 import { WelcomeMessageCard } from "@/components/WelcomeMessageCard";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
-import { TopAutoDate } from "@/components/TopAutoDate";
 
 interface DashboardClientProps {
   initialSummary: MemberDashboardSummary | null;
@@ -551,25 +550,18 @@ export function DashboardClient({
 
       <main className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
         {activeHub === null ? (
-          <div className="space-y-5 sm:space-y-6">
-            {/* Clean White Royal Brand Centerpiece */}
-            <section className="relative overflow-hidden rounded-[2rem] border-2 border-[#b8944f]/55 bg-white px-5 py-7 text-center shadow-[0_12px_34px_-18px_rgba(15,81,50,0.22)] sm:px-8 sm:py-9">
+          <div className="space-y-4 sm:space-y-5">
+            {/* Clean Logo-Only Brand Centerpiece */}
+            <section className="relative flex items-center justify-center overflow-hidden rounded-[2rem] border-2 border-[#b8944f]/55 bg-white px-5 py-5 text-center shadow-[0_12px_34px_-18px_rgba(15,81,50,0.22)] sm:px-8 sm:py-6">
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#0f5132] via-[#b8944f] to-[#0f5132]"
               />
-              <div className="relative flex flex-col items-center justify-center gap-3">
-                <AppLogo
-                  size={82}
-                  priority
-                  className="ring-2 ring-[#b8944f]/55 shadow-[0_6px_18px_rgba(15,81,50,0.16)]"
-                />
-                <TopAutoDate variant="light" />
-                <BrandWordmark variant="emerald" height={54} priority />
-                <p className="text-xs font-bold text-[#7c5d1e]">
-                  خوش آمدید، {summary.member.display_name}
-                </p>
-              </div>
+              <AppLogo
+                size={96}
+                priority
+                className="ring-2 ring-[#b8944f]/55 shadow-[0_6px_18px_rgba(15,81,50,0.16)]"
+              />
             </section>
 
             {/* Primary Featured Durood Sharif Button */}
