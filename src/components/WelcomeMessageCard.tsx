@@ -31,13 +31,13 @@ export function WelcomeMessageCard() {
       />
 
       <div className="relative mx-auto max-w-2xl space-y-5">
-        {/* Greeting */}
+        {/* Greeting in Calligraphic Arabic Font */}
         <p
           dir="rtl"
-          lang="ur"
-          className="font-nastaleeq text-[1.45rem] font-normal text-[#0f5132] sm:text-[1.8rem]"
+          lang="ar"
+          className="font-arabic text-[1.7rem] font-bold leading-[1.9] tracking-normal text-[#0b3d26] drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] sm:text-[2.15rem]"
         >
-          السلام علیکم و رحمۃ اللہ و برکاتہ
+          اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ
         </p>
 
         {/* Illuminated Quranic Ayah */}
