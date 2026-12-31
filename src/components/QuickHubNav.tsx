@@ -74,11 +74,11 @@ export function QuickHubNav({
         type="button"
         onClick={() => onSelect(duroodItem.id)}
         aria-pressed={isDuroodActive}
-        className={`group relative flex min-h-[88px] w-full items-center justify-center gap-3.5 overflow-hidden rounded-2xl border px-5 py-4 transition duration-200 active:scale-[0.99] sm:min-h-[96px] sm:gap-4 sm:px-6 ${
+        className={`group relative flex min-h-[88px] w-full items-center justify-center gap-3.5 overflow-hidden rounded-2xl border-2 px-5 py-4 transition duration-200 active:scale-[0.99] sm:min-h-[96px] sm:gap-4 sm:px-6 ${
           isDuroodActive
             ? duroodItem.activeClass
             : neutralMode
-              ? "border-[#c9ddd1] bg-white text-[#0b2e1e] shadow-[0_6px_20px_-10px_rgba(15,81,50,0.24)] hover:border-[#b8944f] hover:bg-[#fffdf8]"
+              ? "durood-cta-glow durood-cta-shimmer text-[#0b2e1e] hover:border-[#b8944f]"
               : "border-[#d8e5dd] bg-white text-[#0f2419] shadow-[0_2px_6px_rgba(15,36,25,0.05)] hover:border-[#b8944f]/60 hover:bg-[#fcfdfc]"
         }`}
       >
@@ -93,7 +93,9 @@ export function QuickHubNav({
           className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border transition sm:h-13 sm:w-13 ${
             isDuroodActive
               ? duroodItem.iconActiveClass
-              : "border-[#e0ece5] bg-[#f4f9f6] text-[#0f5132] group-hover:border-[#b8944f]/40 group-hover:bg-[#fbf6ea] group-hover:text-[#7c5d1e]"
+              : neutralMode
+                ? "durood-cta-icon border-[#d6e9de] bg-[#ecf6f0] text-[#0f5132] group-hover:text-[#7c5d1e]"
+                : "border-[#e0ece5] bg-[#f4f9f6] text-[#0f5132] group-hover:border-[#b8944f]/40 group-hover:bg-[#fbf6ea] group-hover:text-[#7c5d1e]"
           }`}
         >
           <DuroodIcon className="h-5.5 w-5.5 sm:h-6 sm:w-6" />
