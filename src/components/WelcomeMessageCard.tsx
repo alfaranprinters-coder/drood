@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 export function WelcomeMessageCard() {
   return (
     <section
@@ -31,14 +33,17 @@ export function WelcomeMessageCard() {
       />
 
       <div className="relative mx-auto max-w-2xl space-y-5">
-        {/* Greeting in Calligraphic Arabic Font */}
-        <p
-          dir="rtl"
-          lang="ar"
-          className="font-arabic text-[1.7rem] font-bold leading-[1.9] tracking-normal text-[#0b3d26] drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] sm:text-[2.15rem]"
-        >
-          اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللّٰهِ وَبَرَكَاتُهُ
-        </p>
+        {/* Greeting in Royal Islamic Calligraphy */}
+        <div className="flex justify-center">
+          <Image
+            src="/icons/salam-calligraphy.png"
+            alt="السلام علیکم"
+            width={1163}
+            height={479}
+            priority
+            className="h-auto w-56 mix-blend-multiply select-none sm:w-72"
+          />
+        </div>
 
         {/* Illuminated Quranic Ayah */}
         <div className="flex flex-col items-center justify-center gap-2.5">
