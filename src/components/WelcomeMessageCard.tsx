@@ -38,10 +38,10 @@ export function WelcomeMessageCard() {
           <Image
             src="/icons/salam-calligraphy.png"
             alt="السلام علیکم و رحمۃ اللہ و برکاتہ"
-            width={1023}
-            height={549}
+            width={1850}
+            height={297}
             priority
-            className="h-auto w-48 mix-blend-multiply select-none sm:w-60"
+            className="h-auto w-full max-w-[310px] mix-blend-multiply select-none sm:max-w-[460px]"
           />
         </div>
 
