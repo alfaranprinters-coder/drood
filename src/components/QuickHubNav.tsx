@@ -78,7 +78,7 @@ export function QuickHubNav({
           isDuroodActive
             ? duroodItem.activeClass
             : neutralMode
-              ? "durood-cta-glow durood-cta-shimmer text-[#0b2e1e] hover:border-[#b8944f]"
+              ? "durood-cta-glow text-[#0b2e1e] hover:border-[#b8944f]"
               : "border-[#d8e5dd] bg-white text-[#0f2419] shadow-[0_2px_6px_rgba(15,36,25,0.05)] hover:border-[#b8944f]/60 hover:bg-[#fcfdfc]"
         }`}
       >

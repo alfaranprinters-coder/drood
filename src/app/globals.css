@@ -72,28 +72,20 @@ body {
 @keyframes durood-pulse-glow {
   0%,
   100% {
-    background-color: #dcf2e5;
-    border-color: #198754;
-    box-shadow: 0 6px 20px -6px rgba(25, 135, 84, 0.38),
-      0 0 0 0 rgba(25, 135, 84, 0.42);
+    background-color: #d6f0e1;
+    border-color: #16804d;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7),
+      0 6px 22px -6px rgba(22, 128, 77, 0.45),
+      0 0 0 0 rgba(25, 135, 84, 0.45);
     transform: scale(1);
   }
   50% {
-    background-color: #f9edd0;
-    border-color: #b8944f;
-    box-shadow: 0 12px 30px -4px rgba(184, 148, 79, 0.52),
-      0 0 0 8px rgba(184, 148, 79, 0);
-    transform: scale(1.016);
-  }
-}
-
-@keyframes durood-shimmer {
-  0% {
-    transform: translateX(150%);
-  }
-  65%,
-  100% {
-    transform: translateX(-180%);
+    background-color: #fbf0d3;
+    border-color: #c29b48;
+    box-shadow: inset 0 0 22px rgba(255, 255, 255, 0.85),
+      0 12px 32px -4px rgba(184, 148, 79, 0.58),
+      0 0 0 10px rgba(184, 148, 79, 0);
+    transform: scale(1.02);
   }
 }
 
@@ -101,50 +93,31 @@ body {
   0%,
   100% {
     transform: scale(1);
-    background-color: #c6e8d4;
-    border-color: #198754;
+    background-color: #bfe6cf;
+    border-color: #16804d;
     color: #0b3d26;
+    box-shadow: 0 0 0 0 rgba(22, 128, 77, 0.3);
   }
   50% {
-    transform: scale(1.1);
-    background-color: #f3dfb0;
-    border-color: #b8944f;
-    color: #7c5d1e;
+    transform: scale(1.12);
+    background-color: #f4dfac;
+    border-color: #c29b48;
+    color: #705216;
+    box-shadow: 0 0 14px rgba(184, 148, 79, 0.45);
   }
 }
 
 .durood-cta-glow {
-  animation: durood-pulse-glow 1.9s ease-in-out infinite;
+  animation: durood-pulse-glow 1.6s ease-in-out infinite;
   will-change: transform, box-shadow, background-color, border-color;
 }
 
-.durood-cta-shimmer {
-  position: relative;
-}
-
-.durood-cta-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  width: 50%;
-  pointer-events: none;
-  background: linear-gradient(
-    110deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.78) 45%,
-    rgba(243, 215, 140, 0.45) 55%,
-    transparent 100%
-  );
-  animation: durood-shimmer 2.4s ease-in-out infinite;
-}
-
 .durood-cta-icon {
-  animation: durood-icon-breathe 1.9s ease-in-out infinite;
+  animation: durood-icon-breathe 1.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .durood-cta-glow,
-  .durood-cta-shimmer::after,
   .durood-cta-icon {
     animation: none;
   }
