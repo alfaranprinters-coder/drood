@@ -115,9 +115,30 @@ body {
   animation: durood-icon-breathe 1.6s ease-in-out infinite;
 }
 
+@keyframes announcement-ltr {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.announcement-marquee-ltr {
+  display: inline-flex;
+  width: max-content;
+  direction: ltr;
+  animation: announcement-ltr 18s linear infinite;
+}
+
+.announcement-marquee-ltr:hover {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .durood-cta-glow,
-  .durood-cta-icon {
+  .durood-cta-icon,
+  .announcement-marquee-ltr {
     animation: none;
   }
 }

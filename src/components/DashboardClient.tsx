@@ -41,6 +41,7 @@ import { AppLogo } from "@/components/AppLogo";
 import { BrandWordmark } from "@/components/BrandWordmark";
 import { CollectiveProgressCard } from "@/components/CollectiveProgressCard";
 import { DailyReflectionsSection } from "@/components/DailyReflectionsSection";
+import { AnnouncementTicker } from "@/components/AnnouncementTicker";
 import { QuickHubNav, type HubSection } from "@/components/QuickHubNav";
 import { WelcomeMessageCard } from "@/components/WelcomeMessageCard";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
@@ -551,18 +552,11 @@ export function DashboardClient({
       <main className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:space-y-5 sm:px-6 sm:py-6">
         {activeHub === null ? (
           <div className="space-y-4 sm:space-y-5">
-            {/* Clean Logo-Only Brand Centerpiece */}
-            <section className="relative flex items-center justify-center overflow-hidden rounded-[2rem] border-2 border-[#b8944f]/55 bg-white px-5 py-5 text-center shadow-[0_12px_34px_-18px_rgba(15,81,50,0.22)] sm:px-8 sm:py-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-l from-[#0f5132] via-[#b8944f] to-[#0f5132]"
-              />
-              <AppLogo
-                size={96}
-                priority
-                className="ring-2 ring-[#b8944f]/55 shadow-[0_6px_18px_rgba(15,81,50,0.16)]"
-              />
-            </section>
+            {/* Top Announcement Ticker Bar */}
+            <AnnouncementTicker />
+
+            {/* Welcome Message with Single-Line Salam Calligraphy & Ayah */}
+            <WelcomeMessageCard />
 
             {/* Primary Featured Durood Sharif Button */}
             <QuickHubNav
@@ -571,10 +565,6 @@ export function DashboardClient({
               neutralMode
               hideSecondaryRow
             />
-
-            {/* Introductory Message in Jameel Noori Nastaleeq */}
-            <WelcomeMessageCard />
-
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2">
