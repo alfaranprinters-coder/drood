@@ -81,7 +81,7 @@ export function WelcomeMessageCard() {
         <div
           dir="rtl"
           lang="ur"
-          className="font-nastaleeq space-y-3 text-[1.15rem] leading-[2.45] text-[#1a3326] sm:text-[1.35rem] sm:leading-[2.5]"
+          className="font-nastaleeq space-y-1.5 text-[1.15rem] leading-[1.9] text-[#1a3326] sm:text-[1.35rem] sm:leading-[2]"
         >
           <p>
             یہ ایک بابرکت اجتماعی کاوش ہے جو خصوصی طور پر اللہ کے ذکر میں ایک
